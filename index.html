@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>✨ Happy Phrase ✨</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+:root{--yellow:#FFD93D;--green:#6BCB77;--coral:#FF6B6B;--blue:#4ECDC4;--purple:#C77DFF;--orange:#FF9A3C;--white:#FFFEF7;--dark:#2D2D2D}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Nunito',sans-serif;background:linear-gradient(135deg,#FFE66D 0%,#FF6B6B 30%,#C77DFF 60%,#4ECDC4 100%);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:14px;overflow-x:hidden}
+.screen{display:none;width:100%;max-width:480px}
+.screen.active{display:flex;flex-direction:column;align-items:center}
+.app-header{text-align:center;margin-bottom:10px;width:100%}
+.app-title{font-size:2rem;font-weight:900;color:var(--white);text-shadow:3px 3px 0 rgba(0,0,0,.15);line-height:1.1}
+.app-sub{font-size:.9rem;color:rgba(255,255,255,.9);font-weight:700;margin-top:3px}
+.card{background:var(--white);border-radius:24px;padding:20px 18px;width:100%;box-shadow:0 8px 32px rgba(0,0,0,.15);margin-bottom:12px}
+.kid-grid{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:6px 0 2px}
+.kid-btn{background:none;border:4px solid transparent;border-radius:18px;cursor:pointer;padding:8px 12px;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:'Nunito',sans-serif;font-weight:800;font-size:.85rem;color:var(--dark);transition:transform .2s,border-color .2s}
+.kid-btn:hover{transform:scale(1.08)}
+.kid-btn.selected{border-color:var(--coral);background:#fff0f0}
+.kid-avatar{font-size:2.5rem}
+.kid-points{font-size:.7rem;background:var(--yellow);border-radius:20px;padding:2px 7px;color:var(--dark)}
+.phrase-number{font-size:.8rem;font-weight:700;color:var(--purple);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;text-align:center}
+.phrase-text{font-size:1.6rem;font-weight:900;color:var(--dark);line-height:1.3;text-align:center;margin:6px 0 12px;min-height:72px}
+.phrase-meaning{background:linear-gradient(135deg,#e8f5ff,#f0e8ff);border-radius:14px;padding:12px 14px;font-size:.95rem;font-weight:700;color:#444;line-height:1.5;text-align:center;margin-bottom:10px;display:none}
+.phrase-meaning.visible{display:block}
+.mascot-wrap{display:flex;justify-content:center;margin:6px 0}
+.mascot{font-size:4rem;display:inline-block;filter:drop-shadow(0 4px 8px rgba(255,215,0,.5))}
+.mascot.wiggle{animation:wiggle .6s ease}
+@keyframes wiggle{0%,100%{transform:rotate(0deg) scale(1)}20%{transform:rotate(-15deg) scale(1.2)}40%{transform:rotate(15deg) scale(1.25)}60%{transform:rotate(-10deg) scale(1.2)}80%{transform:rotate(10deg) scale(1.15)}}
+.btn{border:none;border-radius:50px;font-family:'Nunito',sans-serif;font-weight:900;cursor:pointer;transition:transform .15s,box-shadow .15s;display:flex;align-items:center;justify-content:center;gap:7px}
+.btn:active{transform:scale(.95)}
+.btn-big{font-size:1.2rem;padding:14px 24px;width:100%;margin-bottom:9px;box-shadow:0 6px 0 rgba(0,0,0,.15)}
+.btn-big:active{box-shadow:0 2px 0 rgba(0,0,0,.15);transform:translateY(4px)}
+.btn-yellow{background:var(--yellow);color:var(--dark)}
+.btn-green{background:var(--green);color:#fff}
+.btn-coral{background:var(--coral);color:#fff}
+.btn-blue{background:var(--blue);color:#fff}
+.btn-purple{background:var(--purple);color:#fff}
+.btn-orange{background:var(--orange);color:#fff}
+.btn-gray{background:#ccc;color:#555}
+.streak-row{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin:6px 0}
+.streak-day{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1rem;background:#eee}
+.streak-day.done{background:var(--yellow)}
+.streak-day.today{background:var(--coral);animation:pulse 1.2s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+.score-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:2px dashed #eee}
+.score-row:last-child{border-bottom:none}
+.score-avatar{font-size:1.9rem}
+.score-name{font-size:1rem;font-weight:800;flex:1}
+.score-pts{font-size:1.2rem;font-weight:900;background:var(--yellow);color:var(--dark);border-radius:20px;padding:3px 12px}
+.score-crown{font-size:1.4rem}
+.story-text{font-size:1rem;font-weight:700;line-height:1.7;color:#333;text-align:left;white-space:pre-wrap}
+.story-loading{text-align:center;font-size:1.1rem;color:#888;padding:18px;font-weight:700}
+.spin{display:inline-block;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#confetti-canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:999}
+.nav-tabs{display:flex;gap:7px;width:100%;max-width:480px;margin-bottom:12px}
+.tab-btn{flex:1;padding:9px 4px;border:none;border-radius:12px;font-family:'Nunito',sans-serif;font-weight:800;font-size:.8rem;cursor:pointer;background:rgba(255,255,255,.35);color:#fff;transition:background .2s}
+.tab-btn.active{background:#fff;color:var(--dark)}
+.section-title{font-size:1rem;font-weight:900;color:var(--dark);margin-bottom:9px;text-align:center}
+.already-done{text-align:center;padding:10px;background:linear-gradient(135deg,#e8ffe8,#fffce8);border-radius:12px;font-size:.95rem;font-weight:800;color:#555;margin-bottom:9px}
+.setup-input{width:100%;padding:10px 14px;border:3px solid #eee;border-radius:12px;font-family:'Nunito',sans-serif;font-size:.95rem;font-weight:700;margin-bottom:9px;outline:none;transition:border-color .2s}
+.setup-input:focus{border-color:var(--purple)}
+.lang-toggle{display:flex;gap:8px;justify-content:center;margin-bottom:12px}
+.lang-btn{padding:8px 20px;border:3px solid transparent;border-radius:30px;font-family:'Nunito',sans-serif;font-weight:900;font-size:1rem;cursor:pointer;background:#f0f0f0;color:#555;transition:all .2s}
+.lang-btn.active{background:var(--purple);color:#fff;border-color:var(--purple)}
+.story-controls{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.story-controls .btn{flex:1;min-width:120px;font-size:1rem;padding:12px 16px}
+.progress-label{font-size:.8rem;font-weight:700;color:#888;margin-bottom:3px}
+</style>
+</head>
+<body>
+<canvas id="confetti-canvas"></canvas>
+<div class="app-header">
+  <div class="app-title">✨ Happy Phrase ✨</div>
+  <div class="app-sub">Your daily dose of awesome! 🌈</div>
+</div>
+<div class="nav-tabs">
+  <button class="tab-btn active" onclick="showTab('home',this)">🏠 Today</button>
+  <button class="tab-btn" onclick="showTab('scores',this)">🏆 Scores</button>
+  <button class="tab-btn" onclick="showTab('story',this)">📖 Story</button>
+  <button class="tab-btn" onclick="showTab('setup',this)">⚙️ Setup</button>
+</div>
+
+<!-- HOME -->
+<div id="tab-home" class="screen active">
+  <div class="card">
+    <div class="section-title">👋 Who are you?</div>
+    <div class="kid-grid" id="kid-grid"></div>
+  </div>
+  <div class="card" id="phrase-card" style="display:none">
+    <div class="phrase-number" id="phrase-number">✨ Phrase of the Day</div>
+    <div class="mascot-wrap"><div class="mascot" id="mascot">⭐</div></div>
+    <div class="phrase-text" id="phrase-text"></div>
+    <div class="phrase-meaning" id="phrase-meaning"></div>
+    <div id="already-done-msg" class="already-done" style="display:none">🎉 You already listened today! Come back tomorrow! ⭐</div>
+    <div id="action-buttons">
+      <button class="btn btn-big btn-coral" onclick="readPhrase()">🔊 Read it to me!</button>
+      <button class="btn btn-big btn-green" id="done-btn" onclick="markDone()" style="display:none">✅ I listened! Give me my star! ⭐</button>
+    </div>
+    <div style="margin-top:9px">
+      <div class="progress-label" id="streak-label">This week's listening streak:</div>
+      <div class="streak-row" id="streak-row"></div>
+    </div>
+  </div>
+</div>
+
+<!-- SCORES -->
+<div id="tab-scores" class="screen">
+  <div class="card">
+    <div class="section-title">🏆 This Week's Champions!</div>
+    <div id="scoreboard"></div>
+    <div style="margin-top:10px;text-align:center;font-size:.8rem;font-weight:700;color:#888">⚠️ Miss a day = -1 point. Listen every day to win the weekly story! 📖</div>
+  </div>
+  <div class="card">
+    <div class="section-title">📅 Week resets every Monday</div>
+    <div id="weekly-countdown" style="text-align:center;font-weight:800;font-size:.95rem;color:#555"></div>
+  </div>
+</div>
+
+<!-- STORY -->
+<div id="tab-story" class="screen">
+  <div class="card">
+    <div class="section-title">📖 Winner's Magic Story!</div>
+    <div class="lang-toggle">
+      <button class="lang-btn active" id="lang-en" onclick="setLang('en')">🇬🇧 English</button>
+      <button class="lang-btn" id="lang-zh" onclick="setLang('zh')">🇨🇳 中文</button>
+    </div>
+    <div class="story-controls" id="story-controls" style="display:none">
+      <button class="btn btn-blue" onclick="readStory()">🔊 Read Story</button>
+      <button class="btn btn-orange" onclick="stopReading()">⏹ Stop</button>
+    </div>
+    <div id="story-area">
+      <div style="text-align:center;font-size:2.5rem;margin:10px 0">🌟</div>
+      <div style="text-align:center;font-weight:800;color:#888;font-size:.95rem">The child with the most points this week wins a special story!<br><br>Keep listening every day to win! 🏆</div>
+    </div>
+    <button class="btn btn-big btn-purple" onclick="generateStory()" style="margin-top:12px">✨ Generate This Week's Story!</button>
+  </div>
+</div>
+
+<!-- SETUP -->
+<div id="tab-setup" class="screen">
+  <div class="card">
+    <div class="section-title">👨‍👩‍👧‍👦 Your Kids</div>
+    <div id="kids-setup-list"></div>
+  </div>
+  <div class="card">
+    <div class="section-title">➕ Add a Kid</div>
+    <input class="setup-input" id="new-kid-name" placeholder="Kid's name (e.g. Shuwen)" maxlength="15"/>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:8px">
+      <span style="font-weight:800;font-size:.85rem;color:#888;width:100%;text-align:center">Pick an avatar:</span>
+      <span id="avatar-options" style="display:flex;gap:5px;flex-wrap:wrap;justify-content:center"></span>
+    </div>
+    <div id="selected-avatar" style="text-align:center;font-size:1.8rem;margin-bottom:9px">🐶</div>
+    <button class="btn btn-big btn-green" onclick="addKid()">➕ Add Kid!</button>
+  </div>
+  <div class="card">
+    <div class="section-title">🔄 Reset Week</div>
+    <button class="btn btn-big btn-coral" onclick="resetWeek()">🗑️ Reset All Points (New Week)</button>
+  </div>
+</div>
+
+<script>
+const ALL_PHRASES = [{"p": "I am brave and I can do it!", "m": "Even when things feel hard or scary, YOU have the power inside you to try. Being brave doesn't mean you're not scared — it means you try anyway! 💪"}, {"p": "Courage means trying even when I feel scared.", "m": "Did you know the bravest people still feel afraid? They just take a deep breath and go for it anyway. That's what makes them heroes — and you can be one too! 🦁"}, {"p": "I face my fears one small step at a time.", "m": "Big scary things get smaller when you take tiny steps. You don't have to do everything at once. Just one tiny step today is enough! 🐾"}, {"p": "I am stronger than any challenge in front of me.", "m": "Think about all the hard things you've already been through. You are SO much stronger than you know! 💥"}, {"p": "Even superheroes were once beginners.", "m": "Every superhero had to learn and practice. Right now, you are training to become amazing — and that takes time! 🦸"}, {"p": "I can handle anything that comes my way.", "m": "Even on tough days, you are tougher! You've faced hard things before and you got through them. You can do it again! 🌈"}, {"p": "I choose courage over fear today.", "m": "You have a choice — listen to the fear, or do it anyway. Today, you choose to be brave. That is a superpower! ⚡"}, {"p": "My bravery grows every time I try.", "m": "Every single time you try something new or hard, your bravery muscle gets bigger and stronger. Keep exercising it! 💪"}, {"p": "I dare to try new things!", "m": "Trying something new is exciting! It might feel wobbly at first, but that wobble is you GROWING. How cool is that? 🎉"}, {"p": "I am not afraid to make mistakes.", "m": "Mistakes are not failures — they're proof that you are trying! Every mistake teaches you something. Keep going! 🌟"}, {"p": "Every mistake helps me learn and grow.", "m": "When you make a mistake, that's your brain getting smarter! Mistakes are like little teachers. Try again! 🌱"}, {"p": "I am growing a little more every single day.", "m": "You might not see it, but every day you learn something new. You're growing! 🌻"}, {"p": "My brain loves to learn new things.", "m": "Your brain is like a muscle — the more you use it, the stronger it gets! Learning is your brain working out. 🧠"}, {"p": "I enjoy learning because it makes me smarter.", "m": "Every book, every lesson, every question you ask makes you smarter. Your curiosity is amazing! 📚"}, {"p": "I don't give up when learning is hard.", "m": "Hard things are just things you haven't learned YET. Keep at it — the 'yet' is the most powerful word! 🌟"}, {"p": "Challenges make me stronger every time.", "m": "Think of hard things like a gym for your brain. Every challenge makes you stronger and more amazing! 💥"}, {"p": "I can learn anything if I practice.", "m": "Even the best pianists and athletes had to practise thousands of times. Practice is magic! 🎹"}, {"p": "Getting better takes time, and that's okay.", "m": "Nothing amazing happens overnight. The caterpillar takes time to become a butterfly — and so do you! 🦋"}, {"p": "I love questions because they lead to answers.", "m": "Every great inventor started with a question. Your curious mind is your greatest tool! 🔍"}, {"p": "I celebrate how far I have come!", "m": "Look back at where you started. You have already come SO far! That deserves a celebration right now! 🎊"}, {"p": "I am loved, just the way I am.", "m": "You are special exactly as you are. Your family loves you — not because of what you can do, but simply because YOU exist! ❤️"}, {"p": "I believe in myself!", "m": "Sometimes the most important person who needs to believe in you is YOU! When you believe in yourself, you keep trying! 🦁"}, {"p": "I am smart in my own special way.", "m": "There are MANY different ways to be smart — art, stories, building, kindness. You are smart in YOUR special way! 🧠"}, {"p": "I deserve to feel happy and safe.", "m": "You absolutely deserve to feel happy, loved, and safe — every single day. You are precious and important! 🏠❤️"}, {"p": "I am exactly who I need to be.", "m": "You don't need to change to be worthy of love or happiness. You are perfectly, wonderfully you! 🌸"}, {"p": "I am proud of everything I try.", "m": "You should feel proud every time you try — whether you succeed or not! The trying is what counts! 🌠"}, {"p": "I make the world a brighter place.", "m": "Just by being YOU — laughing, playing, being curious — you make the world better. The world needs you! ☀️"}, {"p": "My feelings are valid and important.", "m": "Every feeling you have matters. Sad, happy, scared, excited — all your feelings are real and perfectly okay! 💙"}, {"p": "I have a big, beautiful heart.", "m": "Having a heart that feels deeply is a gift. You can love deeply and make real friendships! 💖"}, {"p": "I am enough, just as I am today.", "m": "Right now, today, you are completely enough. You are wonderful! ✨"}, {"p": "Today is going to be a great day!", "m": "When you start the day with happy thoughts, happy things happen more! Begin every day like it's a fresh adventure! 🌟"}, {"p": "I choose to be happy today.", "m": "Happiness is a superpower you can CHOOSE! Find something to smile about each day! 😊"}, {"p": "Good things are coming my way!", "m": "When you look forward to good things, your heart feels lighter. Good things are always on their way to you! 🎁"}, {"p": "I find joy in the small moments.", "m": "A warm sun, a funny joke, a hug — happiness hides in small moments. Look for them today! 🌈"}, {"p": "I am grateful for all the good in my life.", "m": "When you notice good things — even tiny ones — you feel happier. Gratitude is like magic happiness potion! ✨"}, {"p": "I spread happiness wherever I go.", "m": "Your smile and laugh make others feel good. You carry sunshine inside you! ☀️"}, {"p": "My smile can light up a whole room!", "m": "When you smile, people around you feel better too! Your smile is a gift! 😁"}, {"p": "I wake up excited for a new day.", "m": "Each new day is a blank page in your story. What amazing things will you write on it today? 📖"}, {"p": "Happiness lives inside of me.", "m": "You don't need things to be perfect to be happy. Happiness is already inside you — you just need to find it! 💛"}, {"p": "I enjoy life and all its adventures.", "m": "Life is a big wonderful adventure full of surprises. Enjoy every twist and turn — they're all part of your story! 🗺️"}, {"p": "I am kind, and kindness is my strength.", "m": "Being kind to others and to yourself makes the world brighter. Kind words are like magic — they make everyone feel better! ✨"}, {"p": "I am a great friend.", "m": "Being a good friend means being kind, listening, and caring. You have what it takes! 🤝"}, {"p": "Kindness costs nothing but means everything.", "m": "A kind word or smile is free but can change someone's whole day. You have unlimited kindness to give! 🎀"}, {"p": "I treat others the way I want to be treated.", "m": "The golden rule! When you treat people kindly, they treat you kindly back. The world gets a little better! 🌍"}, {"p": "I listen when others are talking.", "m": "Real listening is a superpower. When you listen closely, you understand people better! 👂"}, {"p": "I include others and make them feel welcome.", "m": "Have you ever felt left out? That's why including others matters so much. Your invitation can make someone's day! 🤗"}, {"p": "I say sorry when I make a mistake.", "m": "Saying sorry takes real courage. It shows you care about others' feelings. A good apology heals friendships! 🌸"}, {"p": "I share what I have with others.", "m": "Sharing is one of the most loving things you can do. It shows you care about people more than things! 🎁"}, {"p": "I help others when they need me.", "m": "Helping someone who is struggling is one of the most heroic things a person can do. Be someone's hero today! 💙"}, {"p": "My kindness makes a difference.", "m": "A small kindness can change someone's whole day — or even their whole life! 🌟"}, {"p": "I am calm. I breathe, and I feel okay.", "m": "When things feel hard, take a slow deep breath. In through your nose... out through your mouth. Breathing helps your brain feel calm! 🍃"}, {"p": "When I feel upset, I take three deep breaths.", "m": "Three deep breaths is like a reset button for your feelings. Try it right now — in, out, in, out, in, out! 💨"}, {"p": "I am peaceful inside, even when things are busy.", "m": "Inside you, there's a calm, quiet place you can always visit. Close your eyes and find it anytime! 🏔️"}, {"p": "I can slow down and enjoy this moment.", "m": "You don't always have to be rushing. Right now, this moment is enough. Just be here, just be you! 🌸"}, {"p": "I let go of worries and trust that things will be okay.", "m": "Worries are like clouds — they float in, but they also float away. You don't have to hold onto them! 🌤️"}, {"p": "I am safe right now, in this very moment.", "m": "Right now, in this moment, you are safe and loved. Take a breath and feel that. Everything is okay! 💛"}, {"p": "My mind is clear and full of bright ideas.", "m": "When you're calm, your brain works its best. A clear mind is like a clear sky — full of possibilities! ☁️🌟"}, {"p": "I take things one step at a time.", "m": "Big tasks feel less scary when you break them into small pieces. Just focus on the very next tiny step! 🐾"}, {"p": "It's okay to rest when I am tired.", "m": "Rest isn't lazy — it's smart! Even the mightiest machines need to recharge. Rest makes you stronger! 😴"}, {"p": "I am present and paying attention right now.", "m": "Being here, in this moment, is a special skill. When you're really present, you notice amazing things! 👀"}, {"p": "I speak up and share my ideas.", "m": "Your ideas matter! When you share them, you might inspire someone or create something wonderful. Speak up! 🎙️"}, {"p": "I am allowed to take up space.", "m": "You belong here. Your voice, your ideas, your presence — all of it deserves to be here. Don't make yourself small! 🌟"}, {"p": "I ask questions because curiosity is smart.", "m": "Asking questions is one of the most intelligent things you can do. Never be embarrassed to ask! 🙋"}, {"p": "My opinion matters and deserves to be heard.", "m": "What you think and feel has value. Your perspective is unique — no one else sees the world quite like you! 💬"}, {"p": "I stand tall and walk with confidence.", "m": "Your posture shows the world how you feel inside. Stand tall, shoulders back — you are amazing! 🚶"}, {"p": "I am comfortable being exactly who I am.", "m": "You don't need to pretend or change yourself for others. The real you is the best version of you! 🦋"}, {"p": "I am creative and full of amazing ideas!", "m": "Your imagination is one of the most powerful things you have. Your ideas are unique and incredible! 🎨"}, {"p": "I express myself in my own special way.", "m": "Maybe through drawing, dancing, talking, or writing — how you express yourself is part of what makes you wonderful! 🎭"}, {"p": "My voice is important and worth listening to.", "m": "When you speak, people should listen — because what you say matters! Use your voice with confidence! 📣"}, {"p": "I love showing the world what I can do!", "m": "Don't hide your talents — share them! The world deserves to see all the amazing things you're capable of! 🌟"}, {"p": "I can try again, and that makes me strong.", "m": "Trying again after failing is what strong, amazing people do. You didn't give up — that's something to be proud of! 🏆"}, {"p": "Trying is already winning.", "m": "When you try, you are already winning — even if the result isn't perfect. The bravest people are the ones who try! 🏅"}, {"p": "I never give up on myself.", "m": "You are your own best teammate. Never walk away from yourself. Keep cheering yourself on no matter what! 📣"}, {"p": "Every fall is a chance to rise even higher.", "m": "When you fall down, you don't stay on the floor. You get up, dust off, and go again — that's real strength! 💪"}, {"p": "Hard times make me stronger and wiser.", "m": "Hard times are like training for your heart and mind. You come out the other side stronger and smarter! 🌱"}, {"p": "I keep going even when things feel tough.", "m": "The road gets bumpy sometimes. But you are strong enough to keep walking! One step at a time! 🚶"}, {"p": "I bounce back from difficult moments.", "m": "You are like a rubber ball — even if you get pushed down, you bounce right back up! That's resilience! 🎾"}, {"p": "I don't let bad days stop me.", "m": "Everyone has bad days. But bad days don't last forever, and they don't define you. Tomorrow is a fresh start! 🌅"}, {"p": "I push through and come out stronger.", "m": "Like a tree that bends in the storm but doesn't break, you have roots that hold you strong! 🌳"}, {"p": "My best is always good enough.", "m": "You don't need to be perfect. When you do YOUR best — that is amazing! No one can ask for more! 🌈"}, {"p": "I am allowed to feel my feelings.", "m": "It's perfectly okay to feel sad, confused, or upset sometimes. Feelings are just your heart talking! 💙"}, {"p": "It's okay to ask for help.", "m": "Asking for help is one of the SMARTEST things you can do. Even superheroes have a team! 🙋"}, {"p": "I forgive myself when I make mistakes.", "m": "You deserve kindness from yourself too. When you mess up, it's okay. Forgive yourself and start fresh! 💛"}, {"p": "I accept things I cannot change.", "m": "Some things are outside our control. Focus your energy on the things you CAN change! 🌸"}, {"p": "All my feelings are valid — happy, sad, or in between.", "m": "Every feeling has a reason. Whether you're happy, sad, or anywhere in between — your feelings matter! 🌈"}, {"p": "I don't need to be perfect to be wonderful.", "m": "Nobody is perfect — and that's what makes people interesting! Your imperfections are part of your beauty! 🌻"}, {"p": "I am patient with myself while I am learning.", "m": "Learning takes time. Be patient with yourself, just like you would be patient with a baby learning to walk! 🚶"}, {"p": "I express my feelings in a healthy way.", "m": "It's good to express feelings — through talking, drawing, or deep breaths. Getting them out helps you feel better! 🎨"}, {"p": "It's okay to have a bad day sometimes.", "m": "Even on bad days, something good is hiding somewhere. And tomorrow is always a chance to start again! 🌅"}, {"p": "I love myself even when I make mistakes.", "m": "Love for yourself shouldn't stop because of a mistake. You deserve love on your worst days too! 💖"}, {"p": "I have big dreams and I work toward them!", "m": "Your dreams are telling you something important about who you can become. Dream big — then take one small step! 🚀"}, {"p": "My future is bright and full of possibilities.", "m": "Your whole amazing life is ahead of you! There are so many wonderful things waiting for you to discover! 🌠"}, {"p": "I set goals and work hard to reach them.", "m": "Goals are like maps to your dreams. When you set a goal and work on it each day, you'll get there! 🗺️"}, {"p": "One day, I will achieve amazing things.", "m": "Every big achiever was once a kid just like you, with big dreams. Keep your dreams alive! 🌟"}, {"p": "I take small steps every day toward my dreams.", "m": "A journey of a thousand miles begins with one step. What small step can you take toward your dream today? 👣"}, {"p": "I can be anything I put my mind to.", "m": "Your mind is the most powerful tool you have. When you set your mind to something, you are unstoppable! 🔥"}, {"p": "I believe my dreams are possible.", "m": "Dreams start as ideas, then become plans, then become real. Your dream is the first step! ✨"}, {"p": "I work hard because I know it will be worth it.", "m": "Hard work doesn't always feel good in the moment, but the result makes it all worthwhile! 🎯"}, {"p": "I am becoming who I am meant to be.", "m": "Every day you're becoming more of who you really are. That journey is beautiful — enjoy every part of it! 🦋"}, {"p": "Today I will do something that makes me proud.", "m": "It doesn't have to be big. One small proud moment each day adds up to something wonderful! 🌟"}, {"p": "I pay attention and do my best at school.", "m": "When you focus at school, you're giving yourself the gift of knowledge. That's an investment in your future YOU! 📚"}, {"p": "I can understand this — I just need to try.", "m": "When something seems confusing, don't give up! Try a different way, ask for help, or take a break and try again! 🔓"}, {"p": "Math is like a puzzle I can solve.", "m": "Math isn't scary — it's just a puzzle. And puzzles are fun! Take it one piece at a time! 🧩"}, {"p": "Reading is an adventure for my imagination.", "m": "Every book is a door to another world! Reading takes you places you've never been without leaving your chair! 📖"}, {"p": "I enjoy learning new words every day.", "m": "Words are like tools. The more words you know, the better you can explain your thoughts! 💬"}, {"p": "I am getting better at schoolwork every single day.", "m": "Maybe today is hard. But you're better than yesterday, and tomorrow you'll be better than today! 📈"}, {"p": "I ask my teacher when I don't understand.", "m": "Teachers LOVE when students ask questions. It shows you're paying attention and want to learn! 🙋"}, {"p": "I focus on my work and do it well.", "m": "When you focus on one thing at a time, you do it much better. Try putting all your attention on just THIS task! 🎯"}, {"p": "I am a good student because I try hard.", "m": "Being a good student doesn't mean getting everything right. It means giving your full effort! 📝"}, {"p": "Science is full of wonderful mysteries to explore.", "m": "Science is like exploring a magical world of how things work. Everything around you is a tiny miracle! 🔬"}, {"p": "I am grateful for my family who loves me.", "m": "Family loves you in a special way that nobody else can. Even when things are hard, they're on your team! 🏠"}, {"p": "I help at home because I am part of the team.", "m": "Families are teams! When everyone helps, everything works better and everyone is happier. You're a key player! 🌟"}, {"p": "I tell my family when I need help.", "m": "Your family wants to help you — but they need to know when you're struggling. It's safe to tell them! 💙"}, {"p": "I make my family proud by being my best self.", "m": "You don't have to be perfect. Just be kind, try hard, and be yourself. That makes your family proud! 💛"}, {"p": "I am safe and loved at home.", "m": "Home is your safe place. It's where people love you no matter what. You are always welcome there! 🏡"}, {"p": "I share my day with my family.", "m": "Talking about your day keeps you and your family connected. Even the small things matter! 💬"}, {"p": "I appreciate everything my family does for me.", "m": "A simple 'thank you' to your family can warm their heart so much! 🙏"}, {"p": "I love my family, and they love me.", "m": "Love between family is always there, like the sun behind the clouds. It never goes away! ☀️"}, {"p": "I solve disagreements with kind words.", "m": "Instead of shouting, try saying 'I feel...' It helps everyone understand each other! 🕊️"}, {"p": "My family makes me feel like I belong.", "m": "Belonging somewhere is one of the most wonderful feelings. Your family is your place of belonging! 🌈"}, {"p": "I take care of my body because it is a gift.", "m": "Your body does amazing things every second — breathing, moving, thinking! It's an incredible gift worth caring for! 🎁"}, {"p": "I eat well and drink water to feel strong.", "m": "Food and water are fuel for your amazing body and brain. The better you fuel it, the better it works! 🥦💧"}, {"p": "I love to move and play and run!", "m": "Your body was made to move! Running, jumping, dancing — moving makes your body AND your mood better! 🏃"}, {"p": "Sleep helps my brain remember and grow.", "m": "When you sleep, your brain is secretly working — sorting memories and getting stronger! Sleep is magical! 😴✨"}, {"p": "I wash my hands and take care of myself.", "m": "Taking care of yourself shows self-respect. Clean hands, brushed teeth, rest — these are love letters to your body! 🧼"}, {"p": "My body is strong and amazing.", "m": "Look at what your body can do! It heals itself, grows, laughs, hugs — your body is absolutely incredible! 💪"}, {"p": "I rest when I need to and play when I can.", "m": "Balance is key! Rest when you're tired, play when you have energy. Listen to what your body is telling you! 🎮"}, {"p": "I listen to what my body tells me.", "m": "Your body sends you signals — hunger, tiredness, pain. Listening to those signals keeps you healthy and happy! 👂"}, {"p": "I am healthy and full of energy!", "m": "When you take good care of yourself, your energy glows! You have everything you need to feel amazing! ⚡"}, {"p": "I feel better every single day.", "m": "Each day, your body and mind are building, growing, and healing. You are always moving toward your best! 📈"}, {"p": "I am curious about the world around me.", "m": "Everything around you is fascinating — the sky, bugs, plants, stars! Your curiosity is a superpower! 🌍"}, {"p": "Nature is amazing and I love exploring it.", "m": "Every walk outside is an adventure. Look closely at trees, clouds, and tiny creatures — the world is magical! 🌿"}, {"p": "I notice beautiful things everywhere I look.", "m": "Beauty is hiding everywhere — in a puddle's reflection, a bug's wings, a kind stranger's smile. Look for it! 🌸"}, {"p": "The stars above remind me that I am wonderful.", "m": "Just like every star is unique and shines in its own way, YOU are unique and you shine too! ⭐"}, {"p": "I am connected to all living things.", "m": "You are part of a giant web of life — trees, animals, oceans, sky. You belong to something huge and beautiful! 🌎"}, {"p": "I wonder about the world and that's amazing.", "m": "Wondering about things is the start of every great discovery! Your wondering mind is extraordinary! 🌠"}, {"p": "Rain and sunshine both help things grow.", "m": "Just like plants need both rain and sun, you need both hard times and happy times to become your best! 🌦️"}, {"p": "I love to discover new things every day.", "m": "Every single day holds something new to discover. Keep your eyes open — the next discovery might be amazing! 🔭"}, {"p": "The world is full of kindness and wonder.", "m": "Even on hard days, kindness and wonder exist everywhere. Look for it and you'll always find it! 🌈"}, {"p": "I am as unique as a snowflake.", "m": "No two snowflakes are the same — and neither are you! Your unique mix of feelings, ideas, and gifts is one of a kind! ❄️"}, {"p": "I work well with others as part of a team.", "m": "Teams can do things that one person alone never could. Being a great team member is a powerful skill! 🤝"}, {"p": "Together, we can do amazing things.", "m": "When people work together with kindness and effort, the results are incredible! Together you are unstoppable! 🌟"}, {"p": "I cheer for others because their wins are also wins for me.", "m": "When your friend succeeds, that's wonderful! Being happy for others shows a generous, beautiful heart! 🎉"}, {"p": "I do my part to make things better for everyone.", "m": "Every group needs someone who shows up, tries hard, and cares. You can be that person! 💪"}, {"p": "I respect everyone, even when we are different.", "m": "Being different is what makes the world interesting! Everyone deserves respect! 🌍"}, {"p": "I listen to other people's ideas too.", "m": "Your ideas are great — but so are other people's! The best things happen when we combine ideas together! 💡"}, {"p": "I am a leader when others need direction.", "m": "A good leader shows kindness, listens well, and helps others do their best. You have what it takes! 👑"}, {"p": "I make my school and community a better place.", "m": "Every kind act you do makes your school and community better! 🏫"}, {"p": "I treat everyone with fairness and respect.", "m": "Fairness means everyone gets what they need. When you treat people fairly, you help make the world more just! ⚖️"}, {"p": "I am proud to be part of my community.", "m": "Your family, school, and neighbourhood are all part of your community. You belong here and you matter! 🏘️"}, {"p": "There is nobody else in the world like me.", "m": "Your exact mix of personality, talent, and dreams has never existed before. You are one of a kind! 🌟"}, {"p": "My differences make me special and interesting.", "m": "The things that make you different from everyone else are your most interesting features. Celebrate them! 🎨"}, {"p": "I have talents that only I have.", "m": "Think about the things you love doing — drawing, counting, making people laugh. Those are your special gifts! 🎁"}, {"p": "I bring something unique to every room I enter.", "m": "Whenever you walk into a space, you bring YOUR energy, YOUR ideas, and YOUR kindness. That's irreplaceable! ✨"}, {"p": "The world needs exactly who I am.", "m": "There's a space in this world that only you can fill. The world needs your exact blend of wonderful! 🌍"}, {"p": "I embrace what makes me different.", "m": "Your quirks, your passions, your style — they're ALL you, and they're ALL wonderful. Embrace every bit! 🦄"}, {"p": "I am original and that is something to celebrate!", "m": "Copies are never as good as the original. And you? You're the original. There's never been anyone like you! 🎉"}, {"p": "My story is unlike anyone else's story.", "m": "Your life is a unique story — full of adventures, lessons, and moments that belong only to you! 📖"}, {"p": "I add value wherever I go.", "m": "Wherever you are — at school, at home, with friends — you bring value just by being there. Don't forget that! 💛"}, {"p": "I am proud to be me!", "m": "Of all the people you could be, being YOU is the best choice of all. Be proud of every single part of yourself! 🌈"}, {"p": "I focus on one thing at a time.", "m": "When you put all your attention on just one task, you do it SO much better! Try it right now — just focus on THIS! 🎯"}, {"p": "I pay attention and good things happen.", "m": "When you really pay attention, you notice amazing things you would have missed. Attention is like a magnifying glass! 🔍"}, {"p": "My concentration is getting stronger every day.", "m": "Focusing is like a muscle — the more you practice it, the stronger it gets. You're training your brain right now! 💪"}, {"p": "I can sit still and listen when I need to.", "m": "Sitting still can be hard, but when you do it, you show how powerful and in control you are! 🧘"}, {"p": "I notice when my mind wanders and I bring it back.", "m": "Everyone's mind wanders sometimes! The skill is noticing and gently bringing it back. You can do that! 🌬️"}, {"p": "I give my full attention to the people I love.", "m": "Putting your toy down and really listening to someone is one of the kindest things you can do! 👀❤️"}, {"p": "When I focus, I can do incredible things.", "m": "Focused effort is like a laser beam — incredibly powerful! When you focus, you become unstoppable! ⚡"}, {"p": "I am present in this very moment.", "m": "Right now, in this moment, is where life happens. Not in the past or future — right HERE. Be here! 🌸"}, {"p": "I listen carefully and understand more.", "m": "Great listeners understand more, learn faster, and make better friends. Listening is a true superpower! 👂✨"}, {"p": "My mind is sharp and ready to learn.", "m": "Your brain is amazing and fully capable! Trust it. It's ready and waiting to absorb amazing things today! 🧠⚡"}, {"p": "I am amazing, and I know it!", "m": "Say it out loud: I. AM. AMAZING. Because you really, truly are! 🌟"}, {"p": "Every part of me is something to celebrate.", "m": "Your laugh, your ideas, your feelings, your face — every single part of you is worth celebrating! 🎉"}, {"p": "I radiate confidence and joy.", "m": "Confidence and joy shine from you when you walk in knowing your own worth. Let that light shine! ✨"}, {"p": "I am full of potential waiting to unfold.", "m": "Like a flower bud, your potential is inside you ready to bloom. The best of you is still unfolding! 🌸"}, {"p": "I am a gift to everyone who knows me.", "m": "The people in your life are lucky to have you — your kindness, your laugh, your heart. You are a gift! 🎁"}, {"p": "I am powerful beyond what I can imagine.", "m": "You haven't even come close to your full potential yet! The things you'll do and be are beyond imagining! 🚀"}, {"p": "I love the person I am becoming.", "m": "You are always becoming a better, wiser, kinder version of yourself. Fall in love with that journey! 💛"}, {"p": "I trust myself to make good decisions.", "m": "You have wisdom inside you. Take a breath, think it through, and trust your gut. You've got this! 🧠"}, {"p": "I am worthy of love and friendship.", "m": "You don't need to earn love. You are worthy of it right now, exactly as you are! 💖"}, {"p": "I am a role model for kindness.", "m": "When you act with kindness, you inspire others to be kind too. You create a ripple of good in the world! 🌊"}, {"p": "When I feel angry, I breathe before I speak.", "m": "Anger is a normal feeling. But before you say anything, take one big breath. It helps so much! 🌬️"}, {"p": "Jealousy reminds me to focus on my own gifts.", "m": "Feeling jealous sometimes is normal. But instead of looking at others, turn inward — you have amazing gifts too! 🌟"}, {"p": "I feel sad sometimes, and that's completely okay.", "m": "Sadness means you care about things. It's not wrong to feel sad — it just means your heart is alive! 💙"}, {"p": "Disappointment teaches me what truly matters to me.", "m": "When you're disappointed, it's because something mattered to you. That shows you care! 💛"}, {"p": "I express frustration without hurting anyone.", "m": "Frustrated? Draw it, run it out, write it down, tell someone you trust. Let it out in a healthy way! 🎨"}, {"p": "I feel excited, and I use that energy wisely.", "m": "Excitement is wonderful energy! Channel it into something creative or helpful! ⚡"}, {"p": "Fear tells me something important, and I listen.", "m": "Fear is your body's alarm system. Sometimes it warns you, sometimes it just means 'try anyway!' 🔔"}, {"p": "I heal a little more every single day.", "m": "If something hurt you, know that healing is happening. Every day your heart gets a little stronger. Trust that! 🌱"}, {"p": "I let myself feel, and then I let it go.", "m": "Feel your feelings fully, then release them like a balloon. You don't have to carry them forever! 🎈"}, {"p": "I turn difficult feelings into understanding.", "m": "When you understand why you feel a certain way, you become emotionally brilliant. That's real intelligence! 💡"}, {"p": "I make friends by being my true self.", "m": "The best friendships start when you're completely genuine. Real friends love the REAL you! 🤝"}, {"p": "I stand up for others who need support.", "m": "When you see someone being treated unfairly and you speak up, you are a hero! 🦸"}, {"p": "I choose friends who make me feel good.", "m": "Good friends lift you up. Choose friends who bring out your best! 💛"}, {"p": "I resolve conflicts calmly and fairly.", "m": "Fights don't have to get mean! Try to understand the other person's side. Peaceful solutions feel better! 🕊️"}, {"p": "I am a loyal friend through good and bad times.", "m": "Real friendship means staying close even when things are hard. Showing up for someone in tough times is golden! 🥇"}, {"p": "I make new friends by showing interest in them.", "m": "Ask someone about themselves! People love being asked what they like. That's how friendships begin! 😊"}, {"p": "I apologise sincerely when I hurt someone.", "m": "A sincere apology heals wounds. It takes courage — and it's one of the most powerful things you can do! 💙"}, {"p": "I communicate what I need kindly.", "m": "Saying 'I need...' or 'I feel...' instead of getting angry is emotional wisdom. It solves problems faster! 🗣️"}, {"p": "I am a source of comfort for my friends.", "m": "Being someone people can come to when they're sad is a beautiful gift. Your presence comforts people! 🤗"}, {"p": "I am a positive influence on those around me.", "m": "When you're positive and kind, it spreads! You have more power to change others' moods than you know! 🌞"}, {"p": "I set my mind to a goal and I achieve it.", "m": "Set a goal, make a plan, take steps, and get there. That formula works every time! 🎯"}, {"p": "I finish what I start.", "m": "Completing things feels amazing! Even when it gets hard near the end, push through. The finish line is wonderful! 🏁"}, {"p": "I surprise myself with what I can do.", "m": "You'll amaze yourself when you try! Often we can do so much more than we thought. Surprise yourself today! 🎉"}, {"p": "I earn my success through hard work.", "m": "Success earned through work feels incredible because YOU made it happen! 🏆"}, {"p": "My achievements fill me with pride.", "m": "Look at what you've already accomplished! Feel proud — you absolutely should! Those achievements are YOURS! ⭐"}, {"p": "I notice my progress and it motivates me.", "m": "Progress is fuel! When you see how far you've come, it gives you energy to keep going! 📈"}, {"p": "I push a little further each time.", "m": "Each time you try, push just a tiny bit further. Progress compounds — tiny pushes build into huge leaps! 🚀"}, {"p": "The best reward is knowing I did my best.", "m": "When you know in your heart you gave it everything, that feeling is the best trophy in the world! 🏅"}, {"p": "I am proud of my effort, not just my result.", "m": "Results matter, but effort matters MORE. When you give 100%, that is always worth being proud of! 💪"}, {"p": "I use my abilities to help myself and others.", "m": "Your skills aren't just for you — they're tools to help the world around you too! Use them generously! 🛠️"}, {"p": "Good morning! Today is a new chance to shine!", "m": "Every morning is like a brand-new gift. Open it with excitement and see what's inside today! 🌅"}, {"p": "I wake up with energy and a happy heart.", "m": "Start the day by thinking of one thing you're excited about. That little spark of joy will carry you through! ⚡"}, {"p": "Today I will do great things.", "m": "Even one kind word, one try, one smile counts as something great. Today is your day to shine! 🌟"}, {"p": "Morning is full of possibilities and wonder.", "m": "Think of today as a blank canvas. What colours will you paint on it? The possibilities are endless! 🎨"}, {"p": "I greet the day with a smile and a plan.", "m": "A little plan goes a long way! When you know what you want to do, the day feels easier and more fun! 😊"}, {"p": "Each morning I am ready to learn and grow.", "m": "Today you'll learn something you didn't know yesterday. Your brain is ready and waiting — let's go! 🧠"}, {"p": "I am refreshed and ready for today's adventure.", "m": "Sleep has restored you. You are fuelled up and ready. Today's adventure is waiting — go get it! 🚀"}, {"p": "I start each day with gratitude.", "m": "Before you even get out of bed, think of three things you're grateful for. It's like a happiness boost! 🙏"}, {"p": "Today I will be the best version of me.", "m": "You don't have to be the best at everything. Just be YOUR best — that's more than enough! 🌟"}, {"p": "I look forward to what today will bring.", "m": "Something good is waiting for you today. Maybe a laugh, a discovery, a hug — keep your eyes open! 😊"}, {"p": "I did my best today, and that is enough.", "m": "At the end of the day, doing your best is all that matters. And you DID! Rest well, knowing you tried! 🌙"}, {"p": "I am proud of at least one thing I did today.", "m": "Find one thing — even the smallest thing — that you did today that makes you smile. You did that! ⭐"}, {"p": "Tomorrow is a fresh start, and I can't wait.", "m": "Whatever happened today, tomorrow brings a clean slate. New chances, new adventures await! 🌅"}, {"p": "I learn something from each day that passes.", "m": "Every day teaches you something — even the hard days. What did today teach you? 📖"}, {"p": "I rest knowing I did something good today.", "m": "You showed up. You tried. You were you. That's already something good! Rest peacefully! 😴"}, {"p": "I close my day with a grateful heart.", "m": "Think of three good things that happened today, no matter how small. Gratitude turns a regular day into a good one! 💛"}, {"p": "I am at peace with this day.", "m": "Let go of any worries about today. You did what you could. Now it's time to rest! 🕊️"}, {"p": "I forgive anything hard that happened today.", "m": "Some days are rough. That's okay. Forgive yourself, forgive others, and let today gently close. Tomorrow is new! 🌸"}, {"p": "Every day I get a little better.", "m": "You are always improving, even if you can't see it. Trust the process. You are growing! 📈"}, {"p": "I drift to sleep knowing I am loved.", "m": "As you rest, remember: someone loves you very, very much. You are safe, you are loved. Sleep well! 💙"}, {"p": "I am unstoppable when I put my mind to it.", "m": "When you decide to do something and give it your all, nothing can stop you. Your determination is your superpower! ⚡"}, {"p": "I trust the journey, even when I don't see the end.", "m": "You don't need to see the whole staircase — just the next step. Trust that each step leads somewhere wonderful! 🌟"}, {"p": "I am worthy of all the good things in life.", "m": "Every good thing — joy, friendship, success, love — you deserve all of it! 💖"}, {"p": "I rise to meet every challenge with a smile.", "m": "A smile while facing a challenge shows true strength. It says: 'I've got this!' And you DO! 😊💪"}, {"p": "I am the author of my own story.", "m": "You get to decide what kind of story your life is! Choose adventure, choose kindness, choose courage! ✍️"}, {"p": "My potential is limitless!", "m": "Nobody knows the full extent of what you're capable of — not even you! The limit doesn't exist! 🚀"}, {"p": "I walk into every room knowing I belong there.", "m": "You have every right to be where you are. Walk in with your head high — you belong everywhere! 🚶"}, {"p": "I make progress every day, even if it's small.", "m": "Small progress is still progress! Tiny steps forward every day add up to something huge over time! 👣"}, {"p": "I celebrate every win, big and small.", "m": "Finished your homework? Win! Tried something scary? Win! Every single achievement deserves a celebration! 🎉"}, {"p": "I am a shining light in this world.", "m": "Just like a star lights up the dark sky, you bring light to the people around you. Keep shining! ⭐"}, {"p": "My energy and enthusiasm inspire others.", "m": "When you bring excitement and positive energy, it's contagious! Your enthusiasm can light up an entire room! 🔥"}, {"p": "I believe good things happen to those who keep trying.", "m": "Keep going! The good things are coming — they come to people who don't give up! 🌟"}, {"p": "I attract happiness by being happy.", "m": "Happiness is magnetic! When you choose to be happy, you draw more happy moments and people to you! 😊"}, {"p": "I am greater than any obstacle.", "m": "Obstacles are in front of you, but you are bigger than they are. You have the power to get past them! 🏔️"}, {"p": "Today I choose hope over worry.", "m": "Worry thinks about what might go wrong. Hope thinks about what might go right! Choose hope! 🌈"}, {"p": "I know my value and nobody can take it away.", "m": "Your worth doesn't come from grades, wins, or what others think. You are valuable just because you exist! 💎"}, {"p": "I overflow with love, and love always comes back to me.", "m": "When you give love generously, it always finds its way back to you! 💝"}, {"p": "I face today with a full and open heart.", "m": "Open your heart to today's possibilities. Something surprising and wonderful might be waiting! 💛"}, {"p": "I am exactly where I need to be.", "m": "You are learning and growing at just the right speed for YOU. Trust yourself! 🌸"}, {"p": "I am a champion for myself and others.", "m": "You cheer yourself on, and you cheer others on too. That kind of spirit makes the world a better place! 🏆"}];
+const STORIES_EN = ["The Little Firefly Who Was Afraid of the Dark", "Mia's Mountain", "The Boy Who Collected Mistakes", "The Kindness Tree", "Zara and the Giant Puzzle", "The Dragon Who Couldn't Breathe Fire", "Sam's First Day", "The Cloud Who Wanted to Shine", "Leo the Slow Tortoise", "The Magic Smile", "The Girl Who Said Yes to Adventure", "Ollie and the Broken Robot", "The Lighthouse Keeper's Daughter", "How Benny Found His Voice", "The Colour-Blind Rainbow", "A Garden of Stars", "The Boy Who Never Stopped Asking Why", "The Little Wave That Dared to Crash", "When Maya Lost and Found Herself", "The Empty Jar", "Captain Calm and the Worry Storm", "The Penguin Who Learned to Swim", "The Seed That Didn't Give Up", "Ellie's Big Idea", "The Patchwork Quilt Family", "A Letter to Tomorrow Me", "The Boy Who Turned Boredom Into Art", "The Tiny Ant and the Enormous Mountain", "Priya's Perfect Day", "The Invisible Crown", "The River That Changed Direction", "Moonbeam and the Lost Star", "The Girl Who Collected Smiles", "Tommy's Terrible, Wonderful Day", "The Treehouse Club", "Finding Brave", "The Caterpillar's Long Wait", "The Wobbly Bridge", "My Superpower Is Being Me", "The Star That Shone Differently", "Lila's Lost Balloon", "The Robot Who Learned to Feel", "When Jake Raised His Hand", "The Story of Two Seeds", "The Wind and the Mountain", "The Magical Thinking Cap", "Sofia and the Rainy Day", "The Boy Who Built a Bridge", "The Last Crayon in the Box", "Nara and the Night Sky", "The Umbrella That Shared Its Shelter", "How Remy Stopped Saying Sorry for Everything", "The Two Friends and the Storm", "The Lantern Festival Wish", "Mama's Strong Hands", "The Counting Game", "The Words That Healed", "Journey to the Center of My Heart", "The Playground Peacemaker", "One Hundred Acts of Tiny Courage", "The Cloud Who Cried Too Much", "The Treasure in the Ordinary Day", "How Nico Became a Morning Person", "The Stubborn Door", "A Wish on Every Dandelion", "The Curious Case of the Missing Smile", "The Lion Cub Who Forgot He Was Brave", "What the Moon Taught Me", "The Great Spelling Bee Adventure", "The Broken Toy That Became a Robot", "The Fastest Snail in the Garden", "How Zoe Made a New Friend", "The Midnight Question", "A Library Full of Second Chances", "The Hero in the Mirror", "The Turtle Who Raced the Clouds", "When Riley Said No", "The Paper Boat on a Big River", "The Village of Helpers", "Finding the Light After the Storm", "The Gentle Giant", "Isla and the Unfinished Song", "The Boy Who Whispered to Wolves", "How the Stars Learned to Dance", "The Princess Who Planted a Forest", "Grandpa's Wisdom Box", "The Colour That Was Never Used", "The Map with No End", "Three Wishes and One Kindness", "How Daniel Beat the Bully Inside", "The Clumsy Dancer", "A Promise to the Morning", "The Storyteller Who Forgot Her Story", "The Dog Who Taught Me to Wag", "Brave Is Not a Place", "The Invisible Thread", "The First Time I Said Yes to Me", "A Day Without Screens", "The Tower of Tryings", "What I Found When I Was Lost", "How to Catch a Dream", "The Child Who Carried Sunshine", "The Rainbow After the Rain", "Lucy's Lucky Star", "The Mountain That Moved", "The Kindest Word", "The Day I Tried Something Hard", "A Pocket Full of Stars", "The Dragon Who Loved to Read", "The Girl Who Talked to Trees", "When Oliver Believed", "The Magic in My Hands", "The Boy With the Big Laugh", "How Tiny Seeds Become Giants", "The Promise Keeper", "Emma and the Echo", "The Treasure Map to Myself", "When the Sun Forgot to Shine", "The Penguin Who Danced", "The Last Piece of the Puzzle", "The Butterfly Who Wanted to Go Back", "Jasmine's Brave Question", "The Secret of the Old Tree", "How Marco Learned to Rest", "The Island of Possibilities", "The Upside-Down Day", "The Lighthouse Inside Me", "Stars That Fall and Rise Again", "The Kind Giant", "A Song for the Sad Days", "How Ava Found Her Magic", "The Rabbit Who Ran Fastest", "The Door That Would Not Open", "What Flowers Know About Growing", "The Boy Who Counted Blessings", "The Loudest Whisper", "When Clouds Become Art", "How Theo Found His Smile", "The Adventure of Being Me", "The Golden Rule School", "The Little Engine That Could and Did", "How Anna Stopped Comparing", "The World's Best Hugger", "The Afternoon Everything Changed", "Milo and the Mirror", "The Story Inside the Story", "How to Build a Day of Joy", "The Courage Button", "The Girl Who Never Stopped", "Dreams Written in Starlight", "The Helpful Hurricane", "When Words Become Wings", "The Secret Garden of Feelings", "The Boy Who Made Friends With His Fear", "The Kindness Challenge", "A Heart Full of Thank You", "The Unfinished Race", "Super Sam", "How Lily Found Her Spark", "The Giant Who Was Afraid of Small Things", "The Magic of a Second Try", "The Happiest Monday", "How Grace Grew"];
+const STORIES_ZH = ["小萤火虫不怕黑了", "美美爬山记", "收集错误的男孩", "善良的大树", "小花和大拼图", "不会喷火的小龙", "小明的第一天", "想发光的小云朵", "慢慢的小乌龟", "神奇的微笑", "勇于冒险的小女孩", "小欧和坏掉的机器人", "灯塔守护者的女儿", "阿宝找到了声音", "看不见颜色的彩虹", "星星花园", "不停问为什么的男孩", "勇敢拍岸的小浪花", "小雨的迷失与寻回", "空空的罐子", "平静船长和烦恼风暴", "学会游泳的小企鹅", "不肯放弃的种子", "小蕾的大主意", "百衲被家庭", "写给明天的我的信", "把无聊变成艺术的男孩", "小蚂蚁和大山", "小花的完美一天", "看不见的皇冠", "改变方向的河流", "月光和迷路的星星", "收集笑容的女孩", "小汤姆糟糕又美好的一天", "树屋俱乐部", "寻找勇敢", "毛毛虫的漫长等待", "摇摇晃晃的桥", "我的超能力就是做我自己", "闪着不同光芒的星星", "小花的气球飞走了", "学会感受的机器人", "小杰举起了手", "两颗种子的故事", "风和大山", "神奇思考帽", "小慧和下雨天", "造桥的男孩", "蜡笔盒里的最后一支蜡笔", "小娜和夜空", "分享雨伞的故事", "小雷不再不停道歉了", "两个朋友和一场风暴", "花灯节的愿望", "妈妈的有力双手", "数数游戏", "治愈心灵的话语", "走进心里的旅程", "操场和平使者", "一百次小小的勇敢", "爱哭的小云朵", "普通一天里的宝藏", "小尼可如何变成早起的人", "顽固的门", "蒲公英上的每个愿望", "消失的笑容之谜", "忘记自己勇敢的小狮子", "月亮教会我的事", "拼音大冒险", "变成机器人的破玩具", "花园里跑最快的蜗牛", "小美如何交到新朋友", "午夜的问题", "满是第二次机会的图书馆", "镜子里的英雄", "和云朵赛跑的乌龟", "小莉说了不", "大河上的纸船", "助人为乐的村子", "风暴后寻找光明", "温柔的巨人", "小岚和未完成的歌", "和狼说悄悄话的男孩", "繁星学会跳舞了", "种出森林的小公主", "爷爷的智慧盒子", "从未被使用的颜色", "没有终点的地图", "三个愿望和一份善良", "小丹如何打败内心的欺负者", "跳舞跌跌撞撞的小女孩", "对明天的承诺", "忘记了自己故事的讲故事者", "教我摇尾巴的狗", "勇敢不是一个地方", "看不见的线", "第一次对自己说是", "没有屏幕的一天", "尝试塔", "迷路时我的发现", "如何抓住一个梦想", "带着阳光的孩子", "雨后的彩虹", "露西的幸运星", "移动的大山", "最亲切的话", "我尝试了一件难事的那天", "口袋里的星星", "爱看书的小龙", "和树说话的女孩", "当小奥利弗开始相信", "我双手里的魔法", "大笑男孩", "小种子如何变成参天大树", "守诺人", "艾玛和回声", "通往自我的藏宝图", "当太阳忘记发光", "爱跳舞的企鹅", "拼图的最后一块", "想回去的蝴蝶", "茉莉的勇敢提问", "老树的秘密", "马可如何学会休息", "可能性之岛", "颠倒的一天", "心中的灯塔", "坠落又升起的星星", "善良的巨人", "悲伤日子里的一首歌", "阿瓦找到了她的魔法", "跑得最快的兔子", "打不开的门", "花儿知道的关于成长的事", "数祝福的男孩", "最响的耳语", "当云朵变成艺术", "西奥如何找回微笑", "做自己的冒险", "黄金法则学校", "能做到的小火车做到了", "安娜如何停止比较", "世界上最会拥抱的人", "一切改变的那个下午", "米洛和镜子", "故事里的故事", "如何搭建快乐的一天", "勇气按钮", "永不停步的女孩", "写在星光里的梦想", "乐于助人的飓风", "当语言变成翅膀", "感受的秘密花园", "与恐惧交朋友的男孩", "善良挑战", "满怀感谢的心", "未完成的比赛", "超级小山", "莉莉如何找到她的光", "害怕小事的巨人", "第二次尝试的魔法", "最快乐的星期一", "小格蕾丝如何成长"];
+
+const AVATARS = ['🐶','🐱','🦊','🐸','🐼','🐻','🦁','🐯','🐨','🐮','🦄','🐙','🦋','🐧','🦅','🐬'];
+const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+// ---- STORAGE ----
+function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
+
+function getMonday(){
+  const d=new Date(),day=d.getDay(),diff=d.getDate()-day+(day===0?-6:1);
+  return new Date(new Date(d).setDate(diff)).toDateString();
+}
+function todayStr(){return new Date().toDateString();}
+
+// Seeded random (same seed = same sequence for that day per kid)
+function seededRand(seed){
+  let s=seed;
+  return function(){s=(s*1664525+1013904223)&0xffffffff;return(s>>>0)/0xffffffff};
+}
+function dateToInt(dateStr){
+  const d=new Date(dateStr);return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
+}
+
+// Each kid gets a unique phrase each day, no two kids same phrase
+function getKidPhraseIndex(kidIndex, dateStr, numKids){
+  const dayInt = dateToInt(dateStr);
+  // Shuffle all phrases with day seed, then pick the kidIndex-th
+  const rng = seededRand(dayInt * 31337);
+  const indices = [...Array(ALL_PHRASES.length).keys()];
+  // Fisher-Yates shuffle
+  for(let i=indices.length-1;i>0;i--){
+    const j=Math.floor(rng()*(i+1));
+    [indices[i],indices[j]]=[indices[j],indices[i]];
+  }
+  return indices[kidIndex % indices.length];
+}
+
+// Story index — cycles without repeat, based on cumulative day count
+function getDailyStoryIndex(lang, dateStr){
+  const epoch = new Date('2025-01-01');
+  const d = new Date(dateStr);
+  const dayCount = Math.floor((d - epoch) / 86400000);
+  const list = lang === 'zh' ? STORIES_ZH : STORIES_EN;
+  return dayCount % list.length;
+}
+
+// ---- STATE ----
+function getState(){
+  return load('happyphrase_v2',{
+    kids:[
+      {name:'Kid 1',avatar:'🐶',points:0,daysListened:[]},
+      {name:'Kid 2',avatar:'🐱',points:0,daysListened:[]},
+      {name:'Kid 3',avatar:'🦊',points:0,daysListened:[]},
+    ],
+    weekStart:getMonday(),
+    weekStory:{en:null,zh:null},
+    storyLang:'en',
+  });
+}
+function saveState(){save('happyphrase_v2',state);}
+
+let state = getState();
+let selectedKid = null;
+let readingDone = false;
+let selectedAvatarEmoji = '🐶';
+let storyLang = state.storyLang || 'en';
+
+// Week reset check
+if(state.weekStart !== getMonday()){
+  state.kids = state.kids.map(k=>({...k,points:0,daysListened:[]}));
+  state.weekStart = getMonday();
+  state.weekStory = {en:null,zh:null};
+  saveState();
+}
+
+// Daily penalty
+(function applyPenalty(){
+  const yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);
+  const yStr=yesterday.toDateString();
+  const weekStart=new Date(state.weekStart);
+  if(yesterday>=weekStart){
+    state.kids=state.kids.map(k=>{
+      if(!k.daysListened.includes(yStr)&&!k.daysListened.includes('pen_'+yStr)){
+        return{...k,points:Math.max(0,k.points-1),daysListened:[...k.daysListened,'pen_'+yStr]};
+      }return k;
+    });
+    saveState();
+  }
+})();
+
+// ---- TABS ----
+function showTab(tab,btn){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  if(btn)btn.classList.add('active');
+  if(tab==='scores')renderScores();
+  if(tab==='setup')renderSetup();
+  if(tab==='story')renderStoryTab();
+  if(tab==='home')renderHome();
+}
+
+// ---- HOME ----
+function renderHome(){renderKidGrid();if(selectedKid!==null)showPhrase();}
+
+function renderKidGrid(){
+  const grid=document.getElementById('kid-grid');grid.innerHTML='';
+  state.kids.forEach((kid,i)=>{
+    const btn=document.createElement('button');
+    btn.className='kid-btn'+(selectedKid===i?' selected':'');
+    btn.innerHTML=`<span class="kid-avatar">${kid.avatar}</span><span>${kid.name}</span><span class="kid-points">⭐ ${kid.points} pts</span>`;
+    btn.onclick=()=>selectKid(i);grid.appendChild(btn);
+  });
+}
+
+function selectKid(i){
+  selectedKid=i;readingDone=false;renderKidGrid();showPhrase();
+}
+
+function showPhrase(){
+  const card=document.getElementById('phrase-card');card.style.display='block';
+  const kidCount=state.kids.length;
+  const idx=getKidPhraseIndex(selectedKid,todayStr(),kidCount);
+  const p=ALL_PHRASES[idx];
+  document.getElementById('phrase-number').textContent=`✨ Phrase #${idx+1} of ${ALL_PHRASES.length}`;
+  document.getElementById('phrase-text').textContent=p.p;
+  document.getElementById('phrase-meaning').textContent='💬 '+p.m;
+  document.getElementById('phrase-meaning').classList.remove('visible');
+  const kid=state.kids[selectedKid];
+  const done=kid.daysListened.includes(todayStr());
+  document.getElementById('already-done-msg').style.display=done?'block':'none';
+  document.getElementById('action-buttons').style.display=done?'none':'block';
+  document.getElementById('done-btn').style.display='none';
+  if(done)document.getElementById('phrase-meaning').classList.add('visible');
+  renderStreak();
+}
+
+function readPhrase(){
+  const kid=state.kids[selectedKid];
+  if(kid.daysListened.includes(todayStr()))return;
+  const kidCount=state.kids.length;
+  const idx=getKidPhraseIndex(selectedKid,todayStr(),kidCount);
+  const p=ALL_PHRASES[idx];
+  const mascot=document.getElementById('mascot');
+  mascot.classList.remove('wiggle');void mascot.offsetWidth;mascot.classList.add('wiggle');
+  if('speechSynthesis' in window){
+    window.speechSynthesis.cancel();
+    const u1=new SpeechSynthesisUtterance(p.p);
+    u1.rate=0.82;u1.pitch=1.1;u1.lang='en-US';
+    const cleanMeaning=p.m.replace(/[\u{1F300}-\u{1FFFF}]/gu,'');
+    const u2=new SpeechSynthesisUtterance('This means... '+cleanMeaning);
+    u2.rate=0.78;u2.pitch=1.05;u2.lang='en-US';
+    window.speechSynthesis.speak(u1);window.speechSynthesis.speak(u2);
+  }
+  document.getElementById('phrase-meaning').classList.add('visible');
+  document.getElementById('done-btn').style.display='flex';
+}
+
+function markDone(){
+  if(selectedKid===null)return;
+  const kid=state.kids[selectedKid];
+  if(kid.daysListened.includes(todayStr()))return;
+  state.kids[selectedKid].daysListened.push(todayStr());
+  state.kids[selectedKid].points+=1;saveState();
+  document.getElementById('already-done-msg').style.display='block';
+  document.getElementById('action-buttons').style.display='none';
+  const mascot=document.getElementById('mascot');
+  mascot.classList.remove('wiggle');void mascot.offsetWidth;mascot.classList.add('wiggle');
+  launchConfetti();renderKidGrid();renderStreak();
+}
+
+function renderStreak(){
+  if(selectedKid===null)return;
+  const kid=state.kids[selectedKid];
+  const row=document.getElementById('streak-row');row.innerHTML='';
+  const weekStart=new Date(state.weekStart);
+  for(let i=0;i<7;i++){
+    const d=new Date(weekStart);d.setDate(weekStart.getDate()+i);
+    const dStr=d.toDateString();const isToday=dStr===todayStr();
+    const done=kid.daysListened.includes(dStr);
+    const div=document.createElement('div');
+    div.className='streak-day'+(done?' done':'')+(isToday&&!done?' today':'');
+    div.textContent=done?'⭐':(isToday?'👆':DAYS[d.getDay()][0]);
+    row.appendChild(div);
+  }
+}
+
+// ---- SCORES ----
+function renderScores(){
+  const sorted=[...state.kids].sort((a,b)=>b.points-a.points);
+  const board=document.getElementById('scoreboard');board.innerHTML='';
+  sorted.forEach((kid,i)=>{
+    const row=document.createElement('div');row.className='score-row';
+    const crown=i===0?'👑':(i===1?'🥈':(i===2?'🥉':''));
+    row.innerHTML=`<span class="score-avatar">${kid.avatar}</span><span class="score-name">${kid.name}</span><span class="score-pts">⭐ ${kid.points}</span><span class="score-crown">${crown}</span>`;
+    board.appendChild(row);
+  });
+  const now=new Date(),nextMon=new Date(now);
+  nextMon.setDate(now.getDate()+((1+7-now.getDay())%7||7));nextMon.setHours(0,0,0,0);
+  const diff=nextMon-now;
+  document.getElementById('weekly-countdown').textContent=`⏰ Week resets in ${Math.floor(diff/86400000)}d ${Math.floor((diff%86400000)/3600000)}h`;
+}
+
+// ---- STORY ----
+function setLang(lang){
+  storyLang=lang;state.storyLang=lang;saveState();
+  document.getElementById('lang-en').classList.toggle('active',lang==='en');
+  document.getElementById('lang-zh').classList.toggle('active',lang==='zh');
+  renderStoryTab();
+}
+
+function renderStoryTab(){
+  const story=state.weekStory&&state.weekStory[storyLang];
+  const area=document.getElementById('story-area');
+  const controls=document.getElementById('story-controls');
+  if(story){
+    area.innerHTML=`<div class="story-text">${story}</div>`;
+    controls.style.display='flex';
+  } else {
+    controls.style.display='none';
+    area.innerHTML=`<div style="text-align:center;font-size:2.5rem;margin:10px 0">🌟</div><div style="text-align:center;font-weight:800;color:#888;font-size:.95rem">The child with the most points this week wins a special story!<br><br>Keep listening every day to win! 🏆</div>`;
+  }
+}
+
+function readStory(){
+  const story=state.weekStory&&state.weekStory[storyLang];
+  if(!story)return;
+  window.speechSynthesis.cancel();
+  const clean=story.replace(/[\u{1F300}-\u{1FFFF}🌟⭐✨💖🎉🏆🌈🦋💪]/gu,'');
+  const u=new SpeechSynthesisUtterance(clean);
+  u.lang=storyLang==='zh'?'zh-CN':'en-US';
+  u.rate=0.78;u.pitch=1.05;
+  window.speechSynthesis.speak(u);
+}
+
+function stopReading(){window.speechSynthesis.cancel();}
+
+async function generateStory(){
+  const sorted=[...state.kids].sort((a,b)=>b.points-a.points);
+  const winner=sorted[0];
+  const area=document.getElementById('story-area');
+  const label=storyLang==='zh'?'中文':'English';
+  area.innerHTML=`<div class="story-loading"><span class="spin">⭐</span> Writing a ${label} story for ${winner.name}...</div>`;
+  document.getElementById('story-controls').style.display='none';
+
+  const dayIdx=getDailyStoryIndex(storyLang,todayStr());
+  const storyTitle=storyLang==='zh'?STORIES_ZH[dayIdx]:STORIES_EN[dayIdx];
+
+  const isZh=storyLang==='zh';
+  const prompt=isZh
+    ?`请为名叫${winner.name}的小孩写一个简短有趣的励志童话故事（约200字），故事标题是《${storyTitle}》。要求：${winner.name}是故事主角；故事内容有趣、温暖、有冒险；包含关于勇气、努力或自信的道理；使用5-12岁小孩能理解的简单词汇；结尾给${winner.name}留下积极鼓励的话；加入几个有趣的表情符号。只写故事正文，不需要标题。`
+    :`Write a short, fun, motivational children's story (about 200 words) for a child named ${winner.name}. The story title is "${storyTitle}". Requirements: ${winner.name} is the hero; it has a fun, warm adventure; includes a moral about courage, effort, or confidence; uses words a 5-12 year old can understand; ends with an uplifting message for ${winner.name}; include a few fun emojis. Write only the story, no title.`;
+
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1000,messages:[{role:'user',content:prompt}]})
+    });
+    const data=await res.json();
+    const story=data.content?.find(b=>b.type==='text')?.text||'Story coming soon! ⭐';
+    const header=isZh?`🌟 ${winner.name}的获奖故事 🌟\n《${storyTitle}》\n\n`:`🌟 ${winner.name}'s Winner Story 🌟\n"${storyTitle}"\n\n`;
+    if(!state.weekStory)state.weekStory={en:null,zh:null};
+    state.weekStory[storyLang]=header+story;
+    saveState();
+    area.innerHTML=`<div class="story-text">${state.weekStory[storyLang]}</div>`;
+    document.getElementById('story-controls').style.display='flex';
+  }catch(e){
+    area.innerHTML=`<div class="story-loading">Oops! Try again in a moment 🌸</div>`;
+  }
+}
+
+// ---- SETUP ----
+function renderSetup(){
+  const list=document.getElementById('kids-setup-list');list.innerHTML='';
+  state.kids.forEach((kid,i)=>{
+    const row=document.createElement('div');
+    row.style.cssText='display:flex;align-items:center;gap:9px;margin-bottom:9px;background:#f9f9f9;border-radius:12px;padding:9px 12px;';
+    row.innerHTML=`<span style="font-size:1.6rem">${kid.avatar}</span><span style="flex:1;font-weight:800;font-size:.95rem">${kid.name}</span><span style="font-weight:700;color:#888">⭐${kid.points}</span><button onclick="removeKid(${i})" style="background:var(--coral);border:none;border-radius:9px;padding:5px 10px;color:#fff;font-weight:800;cursor:pointer;font-family:Nunito,sans-serif">✕</button>`;
+    list.appendChild(row);
+  });
+  const ao=document.getElementById('avatar-options');ao.innerHTML='';
+  AVATARS.forEach(av=>{
+    const btn=document.createElement('button');
+    btn.style.cssText='font-size:1.4rem;background:none;border:3px solid transparent;border-radius:9px;cursor:pointer;padding:3px;';
+    btn.textContent=av;
+    btn.onclick=()=>{selectedAvatarEmoji=av;document.getElementById('selected-avatar').textContent=av;document.querySelectorAll('#avatar-options button').forEach(b=>b.style.borderColor='transparent');btn.style.borderColor='var(--coral)';};
+    if(av===selectedAvatarEmoji)btn.style.borderColor='var(--coral)';
+    ao.appendChild(btn);
+  });
+}
+
+function addKid(){
+  const nameEl=document.getElementById('new-kid-name');const name=nameEl.value.trim();
+  if(!name){alert('Please type a name!');return;}
+  if(state.kids.length>=5){alert('Maximum 5 kids!');return;}
+  state.kids.push({name,avatar:selectedAvatarEmoji,points:0,daysListened:[]});
+  saveState();nameEl.value='';renderSetup();renderKidGrid();
+}
+
+function removeKid(i){
+  if(!confirm(`Remove ${state.kids[i].name}?`))return;
+  state.kids.splice(i,1);if(selectedKid===i)selectedKid=null;
+  saveState();renderSetup();renderKidGrid();
+  document.getElementById('phrase-card').style.display=(selectedKid!==null)?'block':'none';
+}
+
+function resetWeek(){
+  if(!confirm('Reset all points for a new week?'))return;
+  state.kids=state.kids.map(k=>({...k,points:0,daysListened:[]}));
+  state.weekStart=getMonday();state.weekStory={en:null,zh:null};saveState();
+  renderSetup();renderKidGrid();alert('✅ New week started!');
+}
+
+// ---- CONFETTI ----
+function launchConfetti(){
+  const canvas=document.getElementById('confetti-canvas');
+  const ctx=canvas.getContext('2d');canvas.width=window.innerWidth;canvas.height=window.innerHeight;
+  const colors=['#FFD93D','#6BCB77','#FF6B6B','#4ECDC4','#C77DFF','#FF9A3C'];
+  const pieces=Array.from({length:90},()=>({
+    x:Math.random()*canvas.width,y:Math.random()*-canvas.height,
+    r:Math.random()*8+4,color:colors[Math.floor(Math.random()*colors.length)],
+    speed:Math.random()*4+2,swing:Math.random()*2-1,
+    rot:Math.random()*Math.PI*2,rotSpeed:(Math.random()-.5)*.2,
+  }));
+  let frame=0;
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    pieces.forEach(p=>{ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.fillStyle=p.color;ctx.fillRect(-p.r/2,-p.r/2,p.r,p.r);ctx.restore();p.y+=p.speed;p.x+=p.swing;p.rot+=p.rotSpeed;});
+    frame++;if(frame<150)requestAnimationFrame(draw);else ctx.clearRect(0,0,canvas.width,canvas.height);
+  }draw();
+}
+
+// ---- INIT ----
+renderHome();
+</script></body></html>
