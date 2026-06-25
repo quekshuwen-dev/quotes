@@ -8,31 +8,33 @@
 <style>
 :root{--yellow:#FFD93D;--green:#6BCB77;--coral:#FF6B6B;--blue:#4ECDC4;--purple:#C77DFF;--orange:#FF9A3C;--white:#FFFEF7;--dark:#2D2D2D}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Nunito',sans-serif;background:linear-gradient(135deg,#FFE66D 0%,#FF6B6B 30%,#C77DFF 60%,#4ECDC4 100%);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:14px;overflow-x:hidden}
+body{font-family:'Nunito',sans-serif;background:linear-gradient(135deg,#FFE66D 0%,#FF6B6B 30%,#C77DFF 60%,#4ECDC4 100%);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:12px;overflow-x:hidden}
 .screen{display:none;width:100%;max-width:480px}
 .screen.active{display:flex;flex-direction:column;align-items:center}
-.app-header{text-align:center;margin-bottom:10px;width:100%}
-.app-title{font-size:2rem;font-weight:900;color:var(--white);text-shadow:3px 3px 0 rgba(0,0,0,.15);line-height:1.1}
-.app-sub{font-size:.9rem;color:rgba(255,255,255,.9);font-weight:700;margin-top:3px}
-.card{background:var(--white);border-radius:24px;padding:20px 18px;width:100%;box-shadow:0 8px 32px rgba(0,0,0,.15);margin-bottom:12px}
-.kid-grid{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:6px 0 2px}
-.kid-btn{background:none;border:4px solid transparent;border-radius:18px;cursor:pointer;padding:8px 12px;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:'Nunito',sans-serif;font-weight:800;font-size:.85rem;color:var(--dark);transition:transform .2s,border-color .2s}
+.app-header{text-align:center;margin-bottom:9px;width:100%;max-width:480px}
+.app-title{font-size:1.9rem;font-weight:900;color:var(--white);text-shadow:3px 3px 0 rgba(0,0,0,.15);line-height:1.1}
+.app-sub{font-size:.85rem;color:rgba(255,255,255,.9);font-weight:700;margin-top:2px}
+.card{background:var(--white);border-radius:22px;padding:18px 16px;width:100%;box-shadow:0 8px 28px rgba(0,0,0,.15);margin-bottom:11px}
+.kid-grid{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin:5px 0}
+.kid-btn{background:none;border:4px solid transparent;border-radius:16px;cursor:pointer;padding:7px 11px;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:'Nunito',sans-serif;font-weight:800;font-size:.82rem;color:var(--dark);transition:transform .2s,border-color .2s}
 .kid-btn:hover{transform:scale(1.08)}
 .kid-btn.selected{border-color:var(--coral);background:#fff0f0}
-.kid-avatar{font-size:2.5rem}
-.kid-points{font-size:.7rem;background:var(--yellow);border-radius:20px;padding:2px 7px;color:var(--dark)}
-.phrase-number{font-size:.8rem;font-weight:700;color:var(--purple);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;text-align:center}
-.phrase-text{font-size:1.6rem;font-weight:900;color:var(--dark);line-height:1.3;text-align:center;margin:6px 0 12px;min-height:72px}
-.phrase-meaning{background:linear-gradient(135deg,#e8f5ff,#f0e8ff);border-radius:14px;padding:12px 14px;font-size:.95rem;font-weight:700;color:#444;line-height:1.5;text-align:center;margin-bottom:10px;display:none}
+.kid-avatar{font-size:2.4rem}
+.kid-points{font-size:.68rem;background:var(--yellow);border-radius:20px;padding:2px 7px;color:var(--dark)}
+.phrase-number{font-size:.78rem;font-weight:700;color:var(--purple);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px;text-align:center}
+.phrase-text{font-size:1.55rem;font-weight:900;color:var(--dark);line-height:1.3;text-align:center;margin:5px 0 10px;min-height:68px}
+.phrase-meaning{background:linear-gradient(135deg,#e8f5ff,#f0e8ff);border-radius:13px;padding:11px 13px;font-size:.92rem;font-weight:700;color:#444;line-height:1.5;text-align:center;margin-bottom:9px;display:none}
 .phrase-meaning.visible{display:block}
-.mascot-wrap{display:flex;justify-content:center;margin:6px 0}
-.mascot{font-size:4rem;display:inline-block;filter:drop-shadow(0 4px 8px rgba(255,215,0,.5))}
+.mascot-wrap{display:flex;justify-content:center;margin:5px 0}
+.mascot{font-size:3.8rem;display:inline-block;filter:drop-shadow(0 4px 8px rgba(255,215,0,.5))}
 .mascot.wiggle{animation:wiggle .6s ease}
-@keyframes wiggle{0%,100%{transform:rotate(0deg) scale(1)}20%{transform:rotate(-15deg) scale(1.2)}40%{transform:rotate(15deg) scale(1.25)}60%{transform:rotate(-10deg) scale(1.2)}80%{transform:rotate(10deg) scale(1.15)}}
+@keyframes wiggle{0%,100%{transform:rotate(0) scale(1)}20%{transform:rotate(-15deg) scale(1.2)}40%{transform:rotate(15deg) scale(1.25)}60%{transform:rotate(-10deg) scale(1.2)}80%{transform:rotate(10deg) scale(1.15)}}
 .btn{border:none;border-radius:50px;font-family:'Nunito',sans-serif;font-weight:900;cursor:pointer;transition:transform .15s,box-shadow .15s;display:flex;align-items:center;justify-content:center;gap:7px}
 .btn:active{transform:scale(.95)}
-.btn-big{font-size:1.2rem;padding:14px 24px;width:100%;margin-bottom:9px;box-shadow:0 6px 0 rgba(0,0,0,.15)}
-.btn-big:active{box-shadow:0 2px 0 rgba(0,0,0,.15);transform:translateY(4px)}
+.btn-big{font-size:1.15rem;padding:13px 22px;width:100%;margin-bottom:8px;box-shadow:0 5px 0 rgba(0,0,0,.15)}
+.btn-big:active{box-shadow:0 2px 0 rgba(0,0,0,.15);transform:translateY(3px)}
+.btn-sm{font-size:.95rem;padding:9px 16px;flex:1;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.btn-sm:active{box-shadow:0 1px 0 rgba(0,0,0,.12);transform:translateY(3px)}
 .btn-yellow{background:var(--yellow);color:var(--dark)}
 .btn-green{background:var(--green);color:#fff}
 .btn-coral{background:var(--coral);color:#fff}
@@ -40,35 +42,54 @@ body{font-family:'Nunito',sans-serif;background:linear-gradient(135deg,#FFE66D 0
 .btn-purple{background:var(--purple);color:#fff}
 .btn-orange{background:var(--orange);color:#fff}
 .btn-gray{background:#ccc;color:#555}
-.streak-row{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin:6px 0}
-.streak-day{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1rem;background:#eee}
+.streak-row{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin:5px 0}
+.streak-day{width:31px;height:31px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.95rem;background:#eee}
 .streak-day.done{background:var(--yellow)}
 .streak-day.today{background:var(--coral);animation:pulse 1.2s infinite}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
-.score-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:2px dashed #eee}
+.score-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:2px dashed #eee}
 .score-row:last-child{border-bottom:none}
-.score-avatar{font-size:1.9rem}
-.score-name{font-size:1rem;font-weight:800;flex:1}
-.score-pts{font-size:1.2rem;font-weight:900;background:var(--yellow);color:var(--dark);border-radius:20px;padding:3px 12px}
-.score-crown{font-size:1.4rem}
-.story-text{font-size:1rem;font-weight:700;line-height:1.7;color:#333;text-align:left;white-space:pre-wrap}
-.story-loading{text-align:center;font-size:1.1rem;color:#888;padding:18px;font-weight:700}
+.score-avatar{font-size:1.8rem}
+.score-name{font-size:.98rem;font-weight:800;flex:1}
+.score-pts{font-size:1.1rem;font-weight:900;background:var(--yellow);color:var(--dark);border-radius:20px;padding:3px 11px}
+.score-crown{font-size:1.3rem}
+.story-text{font-size:.97rem;font-weight:700;line-height:1.7;color:#333;text-align:left;white-space:pre-wrap}
+.story-loading{text-align:center;font-size:1rem;color:#888;padding:16px;font-weight:700}
 .spin{display:inline-block;animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 #confetti-canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:999}
-.nav-tabs{display:flex;gap:7px;width:100%;max-width:480px;margin-bottom:12px}
-.tab-btn{flex:1;padding:9px 4px;border:none;border-radius:12px;font-family:'Nunito',sans-serif;font-weight:800;font-size:.8rem;cursor:pointer;background:rgba(255,255,255,.35);color:#fff;transition:background .2s}
+.nav-tabs{display:flex;gap:5px;width:100%;max-width:480px;margin-bottom:10px}
+.tab-btn{flex:1;padding:8px 2px;border:none;border-radius:11px;font-family:'Nunito',sans-serif;font-weight:800;font-size:.72rem;cursor:pointer;background:rgba(255,255,255,.35);color:#fff;transition:background .2s}
 .tab-btn.active{background:#fff;color:var(--dark)}
-.section-title{font-size:1rem;font-weight:900;color:var(--dark);margin-bottom:9px;text-align:center}
-.already-done{text-align:center;padding:10px;background:linear-gradient(135deg,#e8ffe8,#fffce8);border-radius:12px;font-size:.95rem;font-weight:800;color:#555;margin-bottom:9px}
-.setup-input{width:100%;padding:10px 14px;border:3px solid #eee;border-radius:12px;font-family:'Nunito',sans-serif;font-size:.95rem;font-weight:700;margin-bottom:9px;outline:none;transition:border-color .2s}
+.section-title{font-size:.98rem;font-weight:900;color:var(--dark);margin-bottom:8px;text-align:center}
+.already-done{text-align:center;padding:9px;background:linear-gradient(135deg,#e8ffe8,#fffce8);border-radius:11px;font-size:.9rem;font-weight:800;color:#555;margin-bottom:8px}
+.setup-input{width:100%;padding:9px 13px;border:3px solid #eee;border-radius:11px;font-family:'Nunito',sans-serif;font-size:.92rem;font-weight:700;margin-bottom:8px;outline:none;transition:border-color .2s}
 .setup-input:focus{border-color:var(--purple)}
-.lang-toggle{display:flex;gap:8px;justify-content:center;margin-bottom:12px}
-.lang-btn{padding:8px 20px;border:3px solid transparent;border-radius:30px;font-family:'Nunito',sans-serif;font-weight:900;font-size:1rem;cursor:pointer;background:#f0f0f0;color:#555;transition:all .2s}
+.lang-toggle{display:flex;gap:8px;justify-content:center;margin-bottom:10px}
+.lang-btn{padding:7px 18px;border:3px solid transparent;border-radius:28px;font-family:'Nunito',sans-serif;font-weight:900;font-size:.95rem;cursor:pointer;background:#f0f0f0;color:#555;transition:all .2s}
 .lang-btn.active{background:var(--purple);color:#fff;border-color:var(--purple)}
-.story-controls{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
-.story-controls .btn{flex:1;min-width:120px;font-size:1rem;padding:12px 16px}
-.progress-label{font-size:.8rem;font-weight:700;color:#888;margin-bottom:3px}
+.story-btn-row{display:flex;gap:7px;margin-bottom:9px}
+/* QUOTE CARD */
+.quote-box{background:linear-gradient(135deg,#fff9e6,#fff0f5);border-radius:16px;padding:14px 15px;margin-bottom:10px;border-left:5px solid var(--orange)}
+.quote-text{font-size:1.05rem;font-weight:800;color:var(--dark);line-height:1.4;margin-bottom:5px;font-style:italic}
+.quote-author{font-size:.8rem;font-weight:700;color:var(--orange);margin-bottom:7px}
+.quote-tip{font-size:.88rem;font-weight:700;color:#555;background:rgba(255,154,60,.12);border-radius:9px;padding:7px 10px;line-height:1.4}
+/* REVIEW TAB */
+.review-filter{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;justify-content:center}
+.filter-btn{padding:6px 14px;border:2px solid transparent;border-radius:20px;font-family:'Nunito',sans-serif;font-weight:800;font-size:.78rem;cursor:pointer;background:#f0f0f0;color:#666;transition:all .2s}
+.filter-btn.active{background:var(--purple);color:#fff;border-color:var(--purple)}
+.review-item{padding:11px 13px;border-radius:13px;margin-bottom:8px;cursor:pointer;transition:transform .15s}
+.review-item:active{transform:scale(.98)}
+.review-phrase{background:linear-gradient(135deg,#e8f5ff,#f0e8ff)}
+.review-quote{background:linear-gradient(135deg,#fff9e6,#fff0f5);border-left:4px solid var(--orange)}
+.review-item-text{font-size:.92rem;font-weight:800;color:var(--dark);line-height:1.3;margin-bottom:3px}
+.review-item-sub{font-size:.75rem;font-weight:700;color:#888}
+.review-item-meaning{font-size:.82rem;font-weight:700;color:#555;margin-top:6px;display:none;line-height:1.4}
+.review-item.expanded .review-item-meaning{display:block}
+.review-count{text-align:center;font-size:.8rem;font-weight:700;color:#888;margin-bottom:8px}
+.search-box{width:100%;padding:9px 13px;border:3px solid #eee;border-radius:11px;font-family:'Nunito',sans-serif;font-size:.9rem;font-weight:700;margin-bottom:9px;outline:none;transition:border-color .2s}
+.search-box:focus{border-color:var(--purple)}
+.progress-label{font-size:.78rem;font-weight:700;color:#888;margin-bottom:2px}
 </style>
 </head>
 <body>
@@ -81,6 +102,7 @@ body{font-family:'Nunito',sans-serif;background:linear-gradient(135deg,#FFE66D 0
   <button class="tab-btn active" onclick="showTab('home',this)">🏠 Today</button>
   <button class="tab-btn" onclick="showTab('scores',this)">🏆 Scores</button>
   <button class="tab-btn" onclick="showTab('story',this)">📖 Story</button>
+  <button class="tab-btn" onclick="showTab('review',this)">📋 Review</button>
   <button class="tab-btn" onclick="showTab('setup',this)">⚙️ Setup</button>
 </div>
 
@@ -90,7 +112,7 @@ body{font-family:'Nunito',sans-serif;background:linear-gradient(135deg,#FFE66D 0
     <div class="section-title">👋 Who are you?</div>
     <div class="kid-grid" id="kid-grid"></div>
   </div>
-  <div class="card" id="phrase-card" style="display:none">
+  <div id="phrase-card" class="card" style="display:none">
     <div class="phrase-number" id="phrase-number">✨ Phrase of the Day</div>
     <div class="mascot-wrap"><div class="mascot" id="mascot">⭐</div></div>
     <div class="phrase-text" id="phrase-text"></div>
@@ -100,10 +122,16 @@ body{font-family:'Nunito',sans-serif;background:linear-gradient(135deg,#FFE66D 0
       <button class="btn btn-big btn-coral" onclick="readPhrase()">🔊 Read it to me!</button>
       <button class="btn btn-big btn-green" id="done-btn" onclick="markDone()" style="display:none">✅ I listened! Give me my star! ⭐</button>
     </div>
-    <div style="margin-top:9px">
+    <div style="margin-top:8px">
       <div class="progress-label" id="streak-label">This week's listening streak:</div>
       <div class="streak-row" id="streak-row"></div>
     </div>
+  </div>
+  <!-- Daily Quote -->
+  <div id="quote-card" class="card" style="display:none">
+    <div class="section-title">💬 Today's Inspiring Quote</div>
+    <div id="quote-display"></div>
+    <button class="btn btn-big btn-orange" onclick="readQuote()" style="margin-top:4px">🔊 Read Quote to Me!</button>
   </div>
 </div>
 
@@ -112,11 +140,11 @@ body{font-family:'Nunito',sans-serif;background:linear-gradient(135deg,#FFE66D 0
   <div class="card">
     <div class="section-title">🏆 This Week's Champions!</div>
     <div id="scoreboard"></div>
-    <div style="margin-top:10px;text-align:center;font-size:.8rem;font-weight:700;color:#888">⚠️ Miss a day = -1 point. Listen every day to win the weekly story! 📖</div>
+    <div style="margin-top:9px;text-align:center;font-size:.78rem;font-weight:700;color:#888">⚠️ Miss a day = -1 point. Listen daily to win the weekly story! 📖</div>
   </div>
   <div class="card">
     <div class="section-title">📅 Week resets every Monday</div>
-    <div id="weekly-countdown" style="text-align:center;font-weight:800;font-size:.95rem;color:#555"></div>
+    <div id="weekly-countdown" style="text-align:center;font-weight:800;font-size:.92rem;color:#555"></div>
   </div>
 </div>
 
@@ -128,15 +156,30 @@ body{font-family:'Nunito',sans-serif;background:linear-gradient(135deg,#FFE66D 0
       <button class="lang-btn active" id="lang-en" onclick="setLang('en')">🇬🇧 English</button>
       <button class="lang-btn" id="lang-zh" onclick="setLang('zh')">🇨🇳 中文</button>
     </div>
-    <div class="story-controls" id="story-controls" style="display:none">
-      <button class="btn btn-blue" onclick="readStory()">🔊 Read Story</button>
-      <button class="btn btn-orange" onclick="stopReading()">⏹ Stop</button>
+    <div class="story-btn-row" id="story-controls" style="display:none">
+      <button class="btn btn-sm btn-blue" onclick="readStory()">🔊 Read Story</button>
+      <button class="btn btn-sm btn-orange" onclick="stopReading()">⏹ Stop</button>
     </div>
     <div id="story-area">
-      <div style="text-align:center;font-size:2.5rem;margin:10px 0">🌟</div>
-      <div style="text-align:center;font-weight:800;color:#888;font-size:.95rem">The child with the most points this week wins a special story!<br><br>Keep listening every day to win! 🏆</div>
+      <div style="text-align:center;font-size:2.3rem;margin:8px 0">🌟</div>
+      <div style="text-align:center;font-weight:800;color:#888;font-size:.9rem">The child with the most points this week wins a special story!<br><br>Keep listening every day to win! 🏆</div>
     </div>
-    <button class="btn btn-big btn-purple" onclick="generateStory()" style="margin-top:12px">✨ Generate This Week's Story!</button>
+    <button class="btn btn-big btn-purple" onclick="generateStory()" style="margin-top:10px">✨ Generate This Week's Story!</button>
+  </div>
+</div>
+
+<!-- REVIEW -->
+<div id="tab-review" class="screen">
+  <div class="card">
+    <div class="section-title">📋 All Phrases & Quotes</div>
+    <input class="search-box" id="review-search" placeholder="🔍 Search phrases and quotes..." oninput="renderReview()"/>
+    <div class="review-filter">
+      <button class="filter-btn active" data-filter="all" onclick="setFilter('all',this)">All</button>
+      <button class="filter-btn" data-filter="phrase" onclick="setFilter('phrase',this)">💬 Phrases</button>
+      <button class="filter-btn" data-filter="quote" onclick="setFilter('quote',this)">✍️ Quotes</button>
+    </div>
+    <div class="review-count" id="review-count"></div>
+    <div id="review-list"></div>
   </div>
 </div>
 
@@ -149,11 +192,11 @@ body{font-family:'Nunito',sans-serif;background:linear-gradient(135deg,#FFE66D 0
   <div class="card">
     <div class="section-title">➕ Add a Kid</div>
     <input class="setup-input" id="new-kid-name" placeholder="Kid's name (e.g. Shuwen)" maxlength="15"/>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:8px">
-      <span style="font-weight:800;font-size:.85rem;color:#888;width:100%;text-align:center">Pick an avatar:</span>
-      <span id="avatar-options" style="display:flex;gap:5px;flex-wrap:wrap;justify-content:center"></span>
+    <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin-bottom:7px">
+      <span style="font-weight:800;font-size:.82rem;color:#888;width:100%;text-align:center">Pick an avatar:</span>
+      <span id="avatar-options" style="display:flex;gap:4px;flex-wrap:wrap;justify-content:center"></span>
     </div>
-    <div id="selected-avatar" style="text-align:center;font-size:1.8rem;margin-bottom:9px">🐶</div>
+    <div id="selected-avatar" style="text-align:center;font-size:1.7rem;margin-bottom:8px">🐶</div>
     <button class="btn btn-big btn-green" onclick="addKid()">➕ Add Kid!</button>
   </div>
   <div class="card">
@@ -167,54 +210,130 @@ const ALL_PHRASES = [{"p": "I am brave and I can do it!", "m": "Even when things
 const STORIES_EN = ["The Little Firefly Who Was Afraid of the Dark", "Mia's Mountain", "The Boy Who Collected Mistakes", "The Kindness Tree", "Zara and the Giant Puzzle", "The Dragon Who Couldn't Breathe Fire", "Sam's First Day", "The Cloud Who Wanted to Shine", "Leo the Slow Tortoise", "The Magic Smile", "The Girl Who Said Yes to Adventure", "Ollie and the Broken Robot", "The Lighthouse Keeper's Daughter", "How Benny Found His Voice", "The Colour-Blind Rainbow", "A Garden of Stars", "The Boy Who Never Stopped Asking Why", "The Little Wave That Dared to Crash", "When Maya Lost and Found Herself", "The Empty Jar", "Captain Calm and the Worry Storm", "The Penguin Who Learned to Swim", "The Seed That Didn't Give Up", "Ellie's Big Idea", "The Patchwork Quilt Family", "A Letter to Tomorrow Me", "The Boy Who Turned Boredom Into Art", "The Tiny Ant and the Enormous Mountain", "Priya's Perfect Day", "The Invisible Crown", "The River That Changed Direction", "Moonbeam and the Lost Star", "The Girl Who Collected Smiles", "Tommy's Terrible, Wonderful Day", "The Treehouse Club", "Finding Brave", "The Caterpillar's Long Wait", "The Wobbly Bridge", "My Superpower Is Being Me", "The Star That Shone Differently", "Lila's Lost Balloon", "The Robot Who Learned to Feel", "When Jake Raised His Hand", "The Story of Two Seeds", "The Wind and the Mountain", "The Magical Thinking Cap", "Sofia and the Rainy Day", "The Boy Who Built a Bridge", "The Last Crayon in the Box", "Nara and the Night Sky", "The Umbrella That Shared Its Shelter", "How Remy Stopped Saying Sorry for Everything", "The Two Friends and the Storm", "The Lantern Festival Wish", "Mama's Strong Hands", "The Counting Game", "The Words That Healed", "Journey to the Center of My Heart", "The Playground Peacemaker", "One Hundred Acts of Tiny Courage", "The Cloud Who Cried Too Much", "The Treasure in the Ordinary Day", "How Nico Became a Morning Person", "The Stubborn Door", "A Wish on Every Dandelion", "The Curious Case of the Missing Smile", "The Lion Cub Who Forgot He Was Brave", "What the Moon Taught Me", "The Great Spelling Bee Adventure", "The Broken Toy That Became a Robot", "The Fastest Snail in the Garden", "How Zoe Made a New Friend", "The Midnight Question", "A Library Full of Second Chances", "The Hero in the Mirror", "The Turtle Who Raced the Clouds", "When Riley Said No", "The Paper Boat on a Big River", "The Village of Helpers", "Finding the Light After the Storm", "The Gentle Giant", "Isla and the Unfinished Song", "The Boy Who Whispered to Wolves", "How the Stars Learned to Dance", "The Princess Who Planted a Forest", "Grandpa's Wisdom Box", "The Colour That Was Never Used", "The Map with No End", "Three Wishes and One Kindness", "How Daniel Beat the Bully Inside", "The Clumsy Dancer", "A Promise to the Morning", "The Storyteller Who Forgot Her Story", "The Dog Who Taught Me to Wag", "Brave Is Not a Place", "The Invisible Thread", "The First Time I Said Yes to Me", "A Day Without Screens", "The Tower of Tryings", "What I Found When I Was Lost", "How to Catch a Dream", "The Child Who Carried Sunshine", "The Rainbow After the Rain", "Lucy's Lucky Star", "The Mountain That Moved", "The Kindest Word", "The Day I Tried Something Hard", "A Pocket Full of Stars", "The Dragon Who Loved to Read", "The Girl Who Talked to Trees", "When Oliver Believed", "The Magic in My Hands", "The Boy With the Big Laugh", "How Tiny Seeds Become Giants", "The Promise Keeper", "Emma and the Echo", "The Treasure Map to Myself", "When the Sun Forgot to Shine", "The Penguin Who Danced", "The Last Piece of the Puzzle", "The Butterfly Who Wanted to Go Back", "Jasmine's Brave Question", "The Secret of the Old Tree", "How Marco Learned to Rest", "The Island of Possibilities", "The Upside-Down Day", "The Lighthouse Inside Me", "Stars That Fall and Rise Again", "The Kind Giant", "A Song for the Sad Days", "How Ava Found Her Magic", "The Rabbit Who Ran Fastest", "The Door That Would Not Open", "What Flowers Know About Growing", "The Boy Who Counted Blessings", "The Loudest Whisper", "When Clouds Become Art", "How Theo Found His Smile", "The Adventure of Being Me", "The Golden Rule School", "The Little Engine That Could and Did", "How Anna Stopped Comparing", "The World's Best Hugger", "The Afternoon Everything Changed", "Milo and the Mirror", "The Story Inside the Story", "How to Build a Day of Joy", "The Courage Button", "The Girl Who Never Stopped", "Dreams Written in Starlight", "The Helpful Hurricane", "When Words Become Wings", "The Secret Garden of Feelings", "The Boy Who Made Friends With His Fear", "The Kindness Challenge", "A Heart Full of Thank You", "The Unfinished Race", "Super Sam", "How Lily Found Her Spark", "The Giant Who Was Afraid of Small Things", "The Magic of a Second Try", "The Happiest Monday", "How Grace Grew"];
 const STORIES_ZH = ["小萤火虫不怕黑了", "美美爬山记", "收集错误的男孩", "善良的大树", "小花和大拼图", "不会喷火的小龙", "小明的第一天", "想发光的小云朵", "慢慢的小乌龟", "神奇的微笑", "勇于冒险的小女孩", "小欧和坏掉的机器人", "灯塔守护者的女儿", "阿宝找到了声音", "看不见颜色的彩虹", "星星花园", "不停问为什么的男孩", "勇敢拍岸的小浪花", "小雨的迷失与寻回", "空空的罐子", "平静船长和烦恼风暴", "学会游泳的小企鹅", "不肯放弃的种子", "小蕾的大主意", "百衲被家庭", "写给明天的我的信", "把无聊变成艺术的男孩", "小蚂蚁和大山", "小花的完美一天", "看不见的皇冠", "改变方向的河流", "月光和迷路的星星", "收集笑容的女孩", "小汤姆糟糕又美好的一天", "树屋俱乐部", "寻找勇敢", "毛毛虫的漫长等待", "摇摇晃晃的桥", "我的超能力就是做我自己", "闪着不同光芒的星星", "小花的气球飞走了", "学会感受的机器人", "小杰举起了手", "两颗种子的故事", "风和大山", "神奇思考帽", "小慧和下雨天", "造桥的男孩", "蜡笔盒里的最后一支蜡笔", "小娜和夜空", "分享雨伞的故事", "小雷不再不停道歉了", "两个朋友和一场风暴", "花灯节的愿望", "妈妈的有力双手", "数数游戏", "治愈心灵的话语", "走进心里的旅程", "操场和平使者", "一百次小小的勇敢", "爱哭的小云朵", "普通一天里的宝藏", "小尼可如何变成早起的人", "顽固的门", "蒲公英上的每个愿望", "消失的笑容之谜", "忘记自己勇敢的小狮子", "月亮教会我的事", "拼音大冒险", "变成机器人的破玩具", "花园里跑最快的蜗牛", "小美如何交到新朋友", "午夜的问题", "满是第二次机会的图书馆", "镜子里的英雄", "和云朵赛跑的乌龟", "小莉说了不", "大河上的纸船", "助人为乐的村子", "风暴后寻找光明", "温柔的巨人", "小岚和未完成的歌", "和狼说悄悄话的男孩", "繁星学会跳舞了", "种出森林的小公主", "爷爷的智慧盒子", "从未被使用的颜色", "没有终点的地图", "三个愿望和一份善良", "小丹如何打败内心的欺负者", "跳舞跌跌撞撞的小女孩", "对明天的承诺", "忘记了自己故事的讲故事者", "教我摇尾巴的狗", "勇敢不是一个地方", "看不见的线", "第一次对自己说是", "没有屏幕的一天", "尝试塔", "迷路时我的发现", "如何抓住一个梦想", "带着阳光的孩子", "雨后的彩虹", "露西的幸运星", "移动的大山", "最亲切的话", "我尝试了一件难事的那天", "口袋里的星星", "爱看书的小龙", "和树说话的女孩", "当小奥利弗开始相信", "我双手里的魔法", "大笑男孩", "小种子如何变成参天大树", "守诺人", "艾玛和回声", "通往自我的藏宝图", "当太阳忘记发光", "爱跳舞的企鹅", "拼图的最后一块", "想回去的蝴蝶", "茉莉的勇敢提问", "老树的秘密", "马可如何学会休息", "可能性之岛", "颠倒的一天", "心中的灯塔", "坠落又升起的星星", "善良的巨人", "悲伤日子里的一首歌", "阿瓦找到了她的魔法", "跑得最快的兔子", "打不开的门", "花儿知道的关于成长的事", "数祝福的男孩", "最响的耳语", "当云朵变成艺术", "西奥如何找回微笑", "做自己的冒险", "黄金法则学校", "能做到的小火车做到了", "安娜如何停止比较", "世界上最会拥抱的人", "一切改变的那个下午", "米洛和镜子", "故事里的故事", "如何搭建快乐的一天", "勇气按钮", "永不停步的女孩", "写在星光里的梦想", "乐于助人的飓风", "当语言变成翅膀", "感受的秘密花园", "与恐惧交朋友的男孩", "善良挑战", "满怀感谢的心", "未完成的比赛", "超级小山", "莉莉如何找到她的光", "害怕小事的巨人", "第二次尝试的魔法", "最快乐的星期一", "小格蕾丝如何成长"];
 
-const AVATARS = ['🐶','🐱','🦊','🐸','🐼','🐻','🦁','🐯','🐨','🐮','🦄','🐙','🦋','🐧','🦅','🐬'];
-const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const ALL_QUOTES = [
+  // Famous people quotes adapted simply for kids
+  {q:"The secret of getting ahead is getting started.", a:"Mark Twain", tip:"Start small. Even one tiny step is a beginning!"},
+  {q:"You are braver than you believe, stronger than you seem, and smarter than you think.", a:"A.A. Milne", tip:"Winnie the Pooh's friend said this — and it's 100% true about YOU!"},
+  {q:"In the middle of every difficulty lies opportunity.", a:"Albert Einstein", tip:"Every hard problem is hiding a chance to grow stronger inside it!"},
+  {q:"It always seems impossible until it's done.", a:"Nelson Mandela", tip:"Things feel impossible at first — then you do them, and they weren't!"},
+  {q:"Believe you can and you're halfway there.", a:"Theodore Roosevelt", tip:"Half the battle is just believing. You already have the most important part!"},
+  {q:"The only way to do great work is to love what you do.", a:"Steve Jobs", tip:"Find the things you love doing — those are your secret superpowers!"},
+  {q:"You miss 100% of the shots you don't take.", a:"Wayne Gretzky", tip:"Every time you try, you have a chance to win. Not trying is the only way to lose!"},
+  {q:"It does not matter how slowly you go as long as you do not stop.", a:"Confucius", tip:"Slow and steady is perfectly fine. The most important thing is to keep going!"},
+  {q:"Try to be a rainbow in someone's cloud.", a:"Maya Angelou", tip:"You can bring colour and brightness into someone's dark day. Be their rainbow!"},
+  {q:"What you get by achieving your goals is not as important as what you become.", a:"Henry David Thoreau", tip:"Working hard makes you a better, stronger, wiser person — that's the real prize!"},
+  {q:"Success is not final, failure is not fatal: it is the courage to continue that counts.", a:"Winston Churchill", tip:"Winning isn't the end, and losing isn't the end either. Just keep going!"},
+  {q:"The future belongs to those who believe in the beauty of their dreams.", a:"Eleanor Roosevelt", tip:"Dream BIG! Your dreams are showing you what you can become!"},
+  {q:"I have not failed. I've just found 10,000 ways that won't work.", a:"Thomas Edison", tip:"Edison invented the light bulb after thousands of tries! Keep going like him!"},
+  {q:"Be yourself; everyone else is already taken.", a:"Oscar Wilde", tip:"There's already one of everyone else. The world needs the original, amazing YOU!"},
+  {q:"Kindness is the language which the deaf can hear and the blind can see.", a:"Mark Twain", tip:"Kindness speaks louder than words. It's the most powerful language there is!"},
+  {q:"You have to be odd to be number one.", a:"Dr. Seuss", tip:"The things that make you different are the exact same things that make you extraordinary!"},
+  {q:"Today you are you, that is truer than true. There is no one alive who is youer than you.", a:"Dr. Seuss", tip:"Nobody — absolutely nobody — is more you than YOU. That's your biggest superpower!"},
+  {q:"If you can dream it, you can do it.", a:"Walt Disney", tip:"Walt Disney was fired and told he lacked imagination. Then he built Disneyland. Dream big!"},
+  {q:"The more that you read, the more things you will know.", a:"Dr. Seuss", tip:"Every book opens a new world in your mind. Reading makes you infinitely smarter!"},
+  {q:"Why fit in when you were born to stand out?", a:"Dr. Seuss", tip:"You weren't made to blend in. You were made to be brilliantly, wonderfully YOU!"},
+  {q:"Do what you can, with what you have, where you are.", a:"Theodore Roosevelt", tip:"You don't need to be perfect or have everything. Start right now, with what you've got!"},
+  {q:"The best time to plant a tree was 20 years ago. The second best time is now.", a:"Chinese Proverb", tip:"It's never too late to start something good. Right now is the perfect time to begin!"},
+  {q:"Shoot for the moon. Even if you miss, you'll land among the stars.", a:"Les Brown", tip:"Aim really high! Even if you fall short, you'll still end up somewhere amazing!"},
+  {q:"A journey of a thousand miles begins with a single step.", a:"Lao Tzu", tip:"Don't look at the whole journey — just take ONE step right now. That's how all great things start!"},
+  {q:"Nothing is impossible. The word itself says 'I'm possible!'", a:"Audrey Hepburn", tip:"Look closely at the word impossible. It says I'M POSSIBLE. Remember that forever!"},
+  {q:"Two roads diverged in a wood, and I took the one less traveled by.", a:"Robert Frost", tip:"Sometimes the best path is the different one. Don't be afraid to be unique and try new things!"},
+  {q:"Keep your face always toward the sunshine, and shadows will fall behind you.", a:"Walt Whitman", tip:"Look toward the good and bright things in life. The bad stuff falls behind you when you do!"},
+  {q:"We know what we are, but know not what we may be.", a:"William Shakespeare", tip:"You are already wonderful — but you don't even know how amazing you're going to become!"},
+  {q:"Happiness is not something ready-made. It comes from your own actions.", a:"Dalai Lama", tip:"You create your own happiness by how you act, what you choose, and how you treat others!"},
+  {q:"The only limit to our realization of tomorrow will be our doubts of today.", a:"Franklin D. Roosevelt", tip:"Doubts are the only thing standing between you and your amazing future. Ignore them and go!"},
+  {q:"Act as if what you do makes a difference. It does.", a:"William James", tip:"Every single thing you do matters. Your actions ripple out and change the world around you!"},
+  {q:"In three words I can sum up everything I've learned about life: it goes on.", a:"Robert Frost", tip:"Hard days don't last forever. Life keeps going — and so do you. That's incredibly powerful!"},
+  {q:"What lies behind us and what lies before us are tiny matters compared to what lies within us.", a:"Ralph Waldo Emerson", tip:"The past is gone, the future isn't here — but what's INSIDE you right now is everything!"},
+  {q:"Not all those who wander are lost.", a:"J.R.R. Tolkien", tip:"Sometimes taking a different path is exactly right. Exploring is how you discover who you are!"},
+  {q:"All our dreams can come true, if we have the courage to pursue them.", a:"Walt Disney", tip:"Courage is the key to every dream. Be brave enough to chase yours!"},
+  {q:"Life is what happens when you're busy making other plans.", a:"John Lennon", tip:"Enjoy today! Don't spend so much time planning that you forget to live right now!"},
+  {q:"You've gotta dance like there's nobody watching.", a:"William W. Purkey", tip:"Do things with full joy and enthusiasm — like nobody's judging. That's true freedom!"},
+  {q:"We accept the love we think we deserve.", a:"Stephen Chbosky", tip:"You deserve SO much love. Never settle for less than what a wonderful person like you deserves!"},
+  {q:"To the world you may be one person, but to one person you may be the world.", a:"Dr. Seuss", tip:"To someone in your life — a friend, a family member — you ARE their whole world. You matter enormously!"},
+  {q:"It is never too late to be what you might have been.", a:"George Eliot", tip:"You're never too old, too young, or too late to become the person you dream of being!"},
+  {q:"You can't go back and change the beginning, but you can start where you are and change the ending.", a:"C.S. Lewis", tip:"The past is past. But starting right NOW, you can write a new and beautiful ending!"},
+  {q:"No one can make you feel inferior without your consent.", a:"Eleanor Roosevelt", tip:"Nobody has the power to make you feel small — unless you give them permission. Don't give it!"},
+  {q:"Wherever you go, go with all your heart.", a:"Confucius", tip:"Whatever you do today — school, play, helping at home — pour your whole heart into it!"},
+  {q:"Be the change you wish to see in the world.", a:"Mahatma Gandhi", tip:"Want the world to be kinder? Be kinder. Want more fun? Bring more fun. YOU can change things!"},
+  {q:"The greatest glory in living lies not in never falling, but in rising every time we fall.", a:"Nelson Mandela", tip:"The most glorious thing isn't never failing — it's getting back up every single time you do!"},
+  {q:"Spread love everywhere you go. Let no one ever come to you without leaving happier.", a:"Mother Teresa", tip:"Make it your mission that everyone who sees you today leaves feeling a little bit better!"},
+  {q:"When you reach the end of your rope, tie a knot in it and hang on.", a:"Franklin D. Roosevelt", tip:"When things get really really hard, just HOLD ON. Things always, always get better!"},
+  {q:"Always remember that you are absolutely unique, just like everyone else.", a:"Margaret Mead", tip:"Every single person is unique and special — including you! Celebrate that wonderful fact!"},
+  {q:"Don't judge each day by the harvest you reap but by the seeds that you plant.", a:"Robert Louis Stevenson", tip:"Don't just look at what you got today — look at what you started. Seeds take time to grow!"},
+  {q:"The mind is everything. What you think you become.", a:"Buddha", tip:"Your thoughts shape who you become. Think strong, kind, brave thoughts — and you'll become them!"},
+  {q:"Strive not to be a success, but rather to be of value.", a:"Albert Einstein", tip:"Don't just try to win — try to help. Adding value to others is the greatest success of all!"},
+  {q:"Two things are infinite: the universe and human stupidity; and I'm not sure about the universe.", a:"Albert Einstein", tip:"Even the smartest person ever said silly things sometimes. It's okay to laugh and keep learning!"},
+  {q:"The way to get started is to quit talking and begin doing.", a:"Walt Disney", tip:"Stop waiting! Stop planning! Just START — even one tiny action right now is better than waiting!"},
+  {q:"If life were predictable it would cease to be life and be without flavor.", a:"Eleanor Roosevelt", tip:"The surprises in life — even the hard ones — are what make it exciting and full of meaning!"},
+  {q:"If you look at what you have in life, you'll always have more.", a:"Oprah Winfrey", tip:"Gratitude is magic. When you focus on what you HAVE instead of what's missing, life feels richer!"},
+  {q:"If you want to lift yourself up, lift up someone else.", a:"Booker T. Washington", tip:"One of the best ways to feel better yourself is to help someone else feel better. Try it today!"},
+  {q:"I have learned over the years that when one's mind is made up, this diminishes fear.", a:"Rosa Parks", tip:"Once you decide firmly that you will do something, the fear shrinks. Make your mind up!"},
+  {q:"I alone cannot change the world, but I can cast a stone across the waters to create many ripples.", a:"Mother Teresa", tip:"You might not change everything — but your one kind act ripples out and changes more than you know!"},
+  {q:"It is during our darkest moments that we must focus to see the light.", a:"Aristotle", tip:"Hard times are when it matters most to look for hope. Look hard — the light is always there!"},
+  {q:"Do not go where the path may lead, go instead where there is no path and leave a trail.", a:"Ralph Waldo Emerson", tip:"Be a pioneer! Dare to go somewhere new and leave a path for others to follow after you!"},
+  {q:"You will face many defeats in life, but never let yourself be defeated.", a:"Maya Angelou", tip:"Losing a battle doesn't mean losing the war. You — the real you — can NEVER be defeated!"},
+  {q:"We must accept finite disappointment, but never lose infinite hope.", a:"Martin Luther King Jr.", tip:"Some things won't work out. That's okay. But your hope and your future? Those are unlimited!"},
+  {q:"The most common way people give up their power is by thinking they don't have any.", a:"Alice Walker", tip:"You have more power than you realize. Never forget that! Your choices, words, and actions matter!"},
+  {q:"First they ignore you, then they laugh at you, then they fight you, then you win.", a:"Mahatma Gandhi", tip:"Keep going even when people don't believe in you. The winners are always the ones who kept going!"},
+  {q:"When I dare to be powerful, to use my strength in the service of my vision, it becomes less and less important whether I am afraid.", a:"Audre Lorde", tip:"Use your strength for your dreams — and fear starts to shrink. Your vision is bigger than your fear!"},
+  {q:"Darkness cannot drive out darkness; only light can do that.", a:"Martin Luther King Jr.", tip:"You fight sadness with joy, unkindness with kindness, fear with courage. Be someone's light today!"},
+  {q:"Don't count the days, make the days count.", a:"Muhammad Ali", tip:"Don't wait for time to pass. Make EVERY day mean something with your choices and actions!"},
+  {q:"What you do speaks so loudly that I cannot hear what you say.", a:"Ralph Waldo Emerson", tip:"Your actions show who you really are. Be the kind of person whose actions match their words!"},
+  {q:"If you're going through hell, keep going.", a:"Winston Churchill", tip:"If things are really hard right now — keep moving! The only way out is through. You can do it!"},
+  {q:"There is no greater agony than bearing an untold story inside you.", a:"Maya Angelou", tip:"Your story matters! Don't keep it locked inside — share your voice, your art, your ideas with the world!"},
+  {q:"When something is important enough, you do it even if the odds are not in your favor.", a:"Elon Musk", tip:"When something really matters to you — go for it anyway, even when it seems hard or unlikely!"},
+  {q:"I would rather die of passion than of boredom.", a:"Vincent van Gogh", tip:"Put your whole self into the things you love! A life of passion and enthusiasm is a life truly lived!"},
+  {q:"A winner is a dreamer who never gives up.", a:"Nelson Mandela", tip:"Dream big AND keep going no matter what. That's the whole recipe for becoming a winner!"},
+  {q:"You only live once, but if you do it right, once is enough.", a:"Mae West", tip:"This one life you have is your chance to do something wonderful. Don't waste a single day!"},
+  {q:"Many of life's failures are people who did not realize how close they were to success when they gave up.", a:"Thomas Edison", tip:"Maybe you're SO close to the breakthrough! Don't give up — success might be one more try away!"},
+  {q:"The difference between ordinary and extraordinary is that little extra.", a:"Jimmy Johnson", tip:"Extraordinary people do the ordinary things PLUS just a little bit more. That little extra is everything!"},
+  {q:"What we achieve inwardly will change outer reality.", a:"Plutarch", tip:"When you work on yourself on the inside — your confidence, kindness, skills — your whole life changes!"},
+  {q:"You have brains in your head. You have feet in your shoes. You can steer yourself any direction you choose.", a:"Dr. Seuss", tip:"You have everything you need to choose your own direction. YOU are in charge of where you go!"},
+  {q:"I think I can, I think I can!", a:"Watty Piper (The Little Engine)", tip:"The little train climbed the mountain just by believing. Say it: I THINK I CAN. Now go prove it!"},
+  {q:"No matter what anybody tells you, words and ideas can change the world.", a:"Robin Williams", tip:"Your words have power. Your ideas matter. Never let anyone make you feel small or silent!"},
+  {q:"To infinity and beyond!", a:"Buzz Lightyear", tip:"There are NO limits on what you can dream, imagine, or become. Aim for infinity — then go further!"},
+  {q:"Adventure is out there!", a:"Up (Pixar)", tip:"Amazing things are waiting for you just outside your comfort zone. Go find your adventure today!"},
+  {q:"Just keep swimming.", a:"Dory (Finding Nemo)", tip:"When things feel overwhelming — just keep going. One stroke at a time. Just. Keep. Swimming!"},
+  {q:"Even miracles take a little time.", a:"Fairy Godmother (Cinderella)", tip:"Good things — including YOUR amazing future — take time to come together. Be patient and trust!"},
+  {q:"The flower that blooms in adversity is the rarest and most beautiful of all.", a:"Emperor (Mulan)", tip:"The struggles you go through make you stronger and more beautiful — like a flower that grows in hard soil!"},
+  {q:"Oh yes, the past can hurt. But the way I see it, you can either run from it or learn from it.", a:"Rafiki (The Lion King)", tip:"Don't run from what hurt you. Turn around, face it, learn from it, and let it make you wiser!"},
+  {q:"All it takes is faith and trust.", a:"Peter Pan", tip:"Believe in yourself, believe in others, believe in good things — and magic becomes possible!"},
+  {q:"I'm not telling you it's going to be easy. I'm telling you it's going to be worth it.", a:"Art Williams", tip:"Hard things take effort. But look at what waits on the other side. IT IS WORTH IT. Keep going!"},
+  {q:"Courage is not the absence of fear, but the triumph over it.", a:"Nelson Mandela", tip:"Being brave doesn't mean not being scared. It means feeling the fear — and doing it anyway!"},
+  {q:"The best way to predict the future is to create it.", a:"Peter Drucker", tip:"Don't wait to see what happens. Build the future you want, one action at a time, starting today!"},
+  {q:"It's kind of fun to do the impossible.", a:"Walt Disney", tip:"The things everyone says can't be done are the most exciting ones to try. Impossible is just a challenge!"},
+];
 
-// ---- STORAGE ----
+const AVATARS=['🐶','🐱','🦊','🐸','🐼','🐻','🦁','🐯','🐨','🐮','🦄','🐙','🦋','🐧','🦅','🐬'];
+const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
 function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
-
-function getMonday(){
-  const d=new Date(),day=d.getDay(),diff=d.getDate()-day+(day===0?-6:1);
-  return new Date(new Date(d).setDate(diff)).toDateString();
-}
+function getMonday(){const d=new Date(),day=d.getDay(),diff=d.getDate()-day+(day===0?-6:1);return new Date(new Date(d).setDate(diff)).toDateString();}
 function todayStr(){return new Date().toDateString();}
+function seededRand(seed){let s=seed;return()=>{s=(s*1664525+1013904223)&0xffffffff;return(s>>>0)/0xffffffff};}
+function dateToInt(ds){const d=new Date(ds);return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();}
 
-// Seeded random (same seed = same sequence for that day per kid)
-function seededRand(seed){
-  let s=seed;
-  return function(){s=(s*1664525+1013904223)&0xffffffff;return(s>>>0)/0xffffffff};
+function getKidPhraseIndex(kidIndex,dateStr){
+  const rng=seededRand(dateToInt(dateStr)*31337);
+  const idx=[...Array(ALL_PHRASES.length).keys()];
+  for(let i=idx.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]];}
+  return idx[kidIndex%idx.length];
 }
-function dateToInt(dateStr){
-  const d=new Date(dateStr);return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
+function getKidQuoteIndex(kidIndex,dateStr){
+  const rng=seededRand(dateToInt(dateStr)*99991+kidIndex*7);
+  return Math.floor(rng()*ALL_QUOTES.length);
 }
-
-// Each kid gets a unique phrase each day, no two kids same phrase
-function getKidPhraseIndex(kidIndex, dateStr, numKids){
-  const dayInt = dateToInt(dateStr);
-  // Shuffle all phrases with day seed, then pick the kidIndex-th
-  const rng = seededRand(dayInt * 31337);
-  const indices = [...Array(ALL_PHRASES.length).keys()];
-  // Fisher-Yates shuffle
-  for(let i=indices.length-1;i>0;i--){
-    const j=Math.floor(rng()*(i+1));
-    [indices[i],indices[j]]=[indices[j],indices[i]];
-  }
-  return indices[kidIndex % indices.length];
+function getDailyStoryIndex(lang,dateStr){
+  const epoch=new Date('2025-01-01');const d=new Date(dateStr);
+  const dayCount=Math.floor((d-epoch)/86400000);
+  return dayCount%(lang==='zh'?STORIES_ZH.length:STORIES_EN.length);
 }
 
-// Story index — cycles without repeat, based on cumulative day count
-function getDailyStoryIndex(lang, dateStr){
-  const epoch = new Date('2025-01-01');
-  const d = new Date(dateStr);
-  const dayCount = Math.floor((d - epoch) / 86400000);
-  const list = lang === 'zh' ? STORIES_ZH : STORIES_EN;
-  return dayCount % list.length;
-}
-
-// ---- STATE ----
+// STATE
 function getState(){
-  return load('happyphrase_v2',{
+  return load('happyphrase_v3',{
     kids:[
       {name:'Kid 1',avatar:'🐶',points:0,daysListened:[]},
       {name:'Kid 2',avatar:'🐱',points:0,daysListened:[]},
@@ -225,38 +344,30 @@ function getState(){
     storyLang:'en',
   });
 }
-function saveState(){save('happyphrase_v2',state);}
+function saveState(){save('happyphrase_v3',state);}
 
-let state = getState();
-let selectedKid = null;
-let readingDone = false;
-let selectedAvatarEmoji = '🐶';
-let storyLang = state.storyLang || 'en';
+let state=getState();
+let selectedKid=null;
+let storyLang=state.storyLang||'en';
+let reviewFilter='all';
+let selectedAvatarEmoji='🐶';
 
-// Week reset check
-if(state.weekStart !== getMonday()){
-  state.kids = state.kids.map(k=>({...k,points:0,daysListened:[]}));
-  state.weekStart = getMonday();
-  state.weekStory = {en:null,zh:null};
-  saveState();
+if(state.weekStart!==getMonday()){
+  state.kids=state.kids.map(k=>({...k,points:0,daysListened:[]}));
+  state.weekStart=getMonday();state.weekStory={en:null,zh:null};saveState();
 }
-
-// Daily penalty
 (function applyPenalty(){
-  const yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);
-  const yStr=yesterday.toDateString();
-  const weekStart=new Date(state.weekStart);
-  if(yesterday>=weekStart){
+  const y=new Date();y.setDate(y.getDate()-1);const yStr=y.toDateString();
+  if(y>=new Date(state.weekStart)){
     state.kids=state.kids.map(k=>{
-      if(!k.daysListened.includes(yStr)&&!k.daysListened.includes('pen_'+yStr)){
+      if(!k.daysListened.includes(yStr)&&!k.daysListened.includes('pen_'+yStr))
         return{...k,points:Math.max(0,k.points-1),daysListened:[...k.daysListened,'pen_'+yStr]};
-      }return k;
-    });
-    saveState();
+      return k;
+    });saveState();
   }
 })();
 
-// ---- TABS ----
+// TABS
 function showTab(tab,btn){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
@@ -265,37 +376,35 @@ function showTab(tab,btn){
   if(tab==='scores')renderScores();
   if(tab==='setup')renderSetup();
   if(tab==='story')renderStoryTab();
+  if(tab==='review')renderReview();
   if(tab==='home')renderHome();
 }
 
-// ---- HOME ----
+// HOME
 function renderHome(){renderKidGrid();if(selectedKid!==null)showPhrase();}
 
 function renderKidGrid(){
-  const grid=document.getElementById('kid-grid');grid.innerHTML='';
+  const g=document.getElementById('kid-grid');g.innerHTML='';
   state.kids.forEach((kid,i)=>{
-    const btn=document.createElement('button');
-    btn.className='kid-btn'+(selectedKid===i?' selected':'');
+    const btn=document.createElement('button');btn.className='kid-btn'+(selectedKid===i?' selected':'');
     btn.innerHTML=`<span class="kid-avatar">${kid.avatar}</span><span>${kid.name}</span><span class="kid-points">⭐ ${kid.points} pts</span>`;
-    btn.onclick=()=>selectKid(i);grid.appendChild(btn);
+    btn.onclick=()=>selectKid(i);g.appendChild(btn);
   });
 }
 
 function selectKid(i){
-  selectedKid=i;readingDone=false;renderKidGrid();showPhrase();
+  selectedKid=i;renderKidGrid();showPhrase();showQuote();
 }
 
 function showPhrase(){
-  const card=document.getElementById('phrase-card');card.style.display='block';
-  const kidCount=state.kids.length;
-  const idx=getKidPhraseIndex(selectedKid,todayStr(),kidCount);
+  document.getElementById('phrase-card').style.display='block';
+  const idx=getKidPhraseIndex(selectedKid,todayStr());
   const p=ALL_PHRASES[idx];
   document.getElementById('phrase-number').textContent=`✨ Phrase #${idx+1} of ${ALL_PHRASES.length}`;
   document.getElementById('phrase-text').textContent=p.p;
   document.getElementById('phrase-meaning').textContent='💬 '+p.m;
   document.getElementById('phrase-meaning').classList.remove('visible');
-  const kid=state.kids[selectedKid];
-  const done=kid.daysListened.includes(todayStr());
+  const done=state.kids[selectedKid].daysListened.includes(todayStr());
   document.getElementById('already-done-msg').style.display=done?'block':'none';
   document.getElementById('action-buttons').style.display=done?'none':'block';
   document.getElementById('done-btn').style.display='none';
@@ -303,37 +412,52 @@ function showPhrase(){
   renderStreak();
 }
 
+function showQuote(){
+  document.getElementById('quote-card').style.display='block';
+  const idx=getKidQuoteIndex(selectedKid,todayStr());
+  const q=ALL_QUOTES[idx];
+  document.getElementById('quote-display').innerHTML=`
+    <div class="quote-box">
+      <div class="quote-text">"${q.q}"</div>
+      <div class="quote-author">— ${q.a}</div>
+      <div class="quote-tip">💡 ${q.tip}</div>
+    </div>`;
+}
+
 function readPhrase(){
-  const kid=state.kids[selectedKid];
-  if(kid.daysListened.includes(todayStr()))return;
-  const kidCount=state.kids.length;
-  const idx=getKidPhraseIndex(selectedKid,todayStr(),kidCount);
+  if(state.kids[selectedKid].daysListened.includes(todayStr()))return;
+  const idx=getKidPhraseIndex(selectedKid,todayStr());
   const p=ALL_PHRASES[idx];
-  const mascot=document.getElementById('mascot');
-  mascot.classList.remove('wiggle');void mascot.offsetWidth;mascot.classList.add('wiggle');
+  const m=document.getElementById('mascot');m.classList.remove('wiggle');void m.offsetWidth;m.classList.add('wiggle');
   if('speechSynthesis' in window){
     window.speechSynthesis.cancel();
-    const u1=new SpeechSynthesisUtterance(p.p);
-    u1.rate=0.82;u1.pitch=1.1;u1.lang='en-US';
-    const cleanMeaning=p.m.replace(/[\u{1F300}-\u{1FFFF}]/gu,'');
-    const u2=new SpeechSynthesisUtterance('This means... '+cleanMeaning);
-    u2.rate=0.78;u2.pitch=1.05;u2.lang='en-US';
+    const u1=new SpeechSynthesisUtterance(p.p);u1.rate=0.82;u1.pitch=1.1;u1.lang='en-US';
+    const u2=new SpeechSynthesisUtterance('This means... '+p.m.replace(/\p{Emoji}/gu,''));u2.rate=0.78;u2.pitch=1.05;u2.lang='en-US';
     window.speechSynthesis.speak(u1);window.speechSynthesis.speak(u2);
   }
   document.getElementById('phrase-meaning').classList.add('visible');
   document.getElementById('done-btn').style.display='flex';
 }
 
+function readQuote(){
+  const idx=getKidQuoteIndex(selectedKid,todayStr());
+  const q=ALL_QUOTES[idx];
+  if('speechSynthesis' in window){
+    window.speechSynthesis.cancel();
+    const u1=new SpeechSynthesisUtterance(q.q+'. By '+q.a+'.');u1.rate=0.8;u1.pitch=1.05;u1.lang='en-US';
+    const u2=new SpeechSynthesisUtterance('This means... '+q.tip);u2.rate=0.78;u2.lang='en-US';
+    window.speechSynthesis.speak(u1);window.speechSynthesis.speak(u2);
+  }
+}
+
 function markDone(){
   if(selectedKid===null)return;
-  const kid=state.kids[selectedKid];
-  if(kid.daysListened.includes(todayStr()))return;
+  if(state.kids[selectedKid].daysListened.includes(todayStr()))return;
   state.kids[selectedKid].daysListened.push(todayStr());
   state.kids[selectedKid].points+=1;saveState();
   document.getElementById('already-done-msg').style.display='block';
   document.getElementById('action-buttons').style.display='none';
-  const mascot=document.getElementById('mascot');
-  mascot.classList.remove('wiggle');void mascot.offsetWidth;mascot.classList.add('wiggle');
+  const m=document.getElementById('mascot');m.classList.remove('wiggle');void m.offsetWidth;m.classList.add('wiggle');
   launchConfetti();renderKidGrid();renderStreak();
 }
 
@@ -341,11 +465,10 @@ function renderStreak(){
   if(selectedKid===null)return;
   const kid=state.kids[selectedKid];
   const row=document.getElementById('streak-row');row.innerHTML='';
-  const weekStart=new Date(state.weekStart);
+  const ws=new Date(state.weekStart);
   for(let i=0;i<7;i++){
-    const d=new Date(weekStart);d.setDate(weekStart.getDate()+i);
-    const dStr=d.toDateString();const isToday=dStr===todayStr();
-    const done=kid.daysListened.includes(dStr);
+    const d=new Date(ws);d.setDate(ws.getDate()+i);
+    const ds=d.toDateString(),isToday=ds===todayStr(),done=kid.daysListened.includes(ds);
     const div=document.createElement('div');
     div.className='streak-day'+(done?' done':'')+(isToday&&!done?' today':'');
     div.textContent=done?'⭐':(isToday?'👆':DAYS[d.getDay()][0]);
@@ -353,7 +476,7 @@ function renderStreak(){
   }
 }
 
-// ---- SCORES ----
+// SCORES
 function renderScores(){
   const sorted=[...state.kids].sort((a,b)=>b.points-a.points);
   const board=document.getElementById('scoreboard');board.innerHTML='';
@@ -363,13 +486,13 @@ function renderScores(){
     row.innerHTML=`<span class="score-avatar">${kid.avatar}</span><span class="score-name">${kid.name}</span><span class="score-pts">⭐ ${kid.points}</span><span class="score-crown">${crown}</span>`;
     board.appendChild(row);
   });
-  const now=new Date(),nextMon=new Date(now);
-  nextMon.setDate(now.getDate()+((1+7-now.getDay())%7||7));nextMon.setHours(0,0,0,0);
-  const diff=nextMon-now;
+  const now=new Date(),nm=new Date(now);
+  nm.setDate(now.getDate()+((1+7-now.getDay())%7||7));nm.setHours(0,0,0,0);
+  const diff=nm-now;
   document.getElementById('weekly-countdown').textContent=`⏰ Week resets in ${Math.floor(diff/86400000)}d ${Math.floor((diff%86400000)/3600000)}h`;
 }
 
-// ---- STORY ----
+// STORY
 function setLang(lang){
   storyLang=lang;state.storyLang=lang;saveState();
   document.getElementById('lang-en').classList.toggle('active',lang==='en');
@@ -378,29 +501,25 @@ function setLang(lang){
 }
 
 function renderStoryTab(){
-  const story=state.weekStory&&state.weekStory[storyLang];
+  const story=state.weekStory?.[storyLang];
   const area=document.getElementById('story-area');
-  const controls=document.getElementById('story-controls');
+  const ctrl=document.getElementById('story-controls');
   if(story){
-    area.innerHTML=`<div class="story-text">${story}</div>`;
-    controls.style.display='flex';
+    area.innerHTML=`<div class="story-text">${story}</div>`;ctrl.style.display='flex';
   } else {
-    controls.style.display='none';
-    area.innerHTML=`<div style="text-align:center;font-size:2.5rem;margin:10px 0">🌟</div><div style="text-align:center;font-weight:800;color:#888;font-size:.95rem">The child with the most points this week wins a special story!<br><br>Keep listening every day to win! 🏆</div>`;
+    ctrl.style.display='none';
+    area.innerHTML=`<div style="text-align:center;font-size:2.2rem;margin:7px 0">🌟</div><div style="text-align:center;font-weight:800;color:#888;font-size:.88rem">The child with the most points this week wins a special story!<br><br>Keep listening every day to win! 🏆</div>`;
   }
 }
 
 function readStory(){
-  const story=state.weekStory&&state.weekStory[storyLang];
-  if(!story)return;
+  const story=state.weekStory?.[storyLang];if(!story)return;
   window.speechSynthesis.cancel();
-  const clean=story.replace(/[\u{1F300}-\u{1FFFF}🌟⭐✨💖🎉🏆🌈🦋💪]/gu,'');
+  const clean=story.replace(/\p{Emoji}/gu,'');
   const u=new SpeechSynthesisUtterance(clean);
-  u.lang=storyLang==='zh'?'zh-CN':'en-US';
-  u.rate=0.78;u.pitch=1.05;
+  u.lang=storyLang==='zh'?'zh-CN':'en-US';u.rate=0.78;u.pitch=1.05;
   window.speechSynthesis.speak(u);
 }
-
 function stopReading(){window.speechSynthesis.cancel();}
 
 async function generateStory(){
@@ -413,19 +532,29 @@ async function generateStory(){
 
   const dayIdx=getDailyStoryIndex(storyLang,todayStr());
   const storyTitle=storyLang==='zh'?STORIES_ZH[dayIdx]:STORIES_EN[dayIdx];
-
   const isZh=storyLang==='zh';
+
   const prompt=isZh
-    ?`请为名叫${winner.name}的小孩写一个简短有趣的励志童话故事（约200字），故事标题是《${storyTitle}》。要求：${winner.name}是故事主角；故事内容有趣、温暖、有冒险；包含关于勇气、努力或自信的道理；使用5-12岁小孩能理解的简单词汇；结尾给${winner.name}留下积极鼓励的话；加入几个有趣的表情符号。只写故事正文，不需要标题。`
-    :`Write a short, fun, motivational children's story (about 200 words) for a child named ${winner.name}. The story title is "${storyTitle}". Requirements: ${winner.name} is the hero; it has a fun, warm adventure; includes a moral about courage, effort, or confidence; uses words a 5-12 year old can understand; ends with an uplifting message for ${winner.name}; include a few fun emojis. Write only the story, no title.`;
+    ?`请为名叫${winner.name}的小孩写一个简短有趣的励志童话故事（约200字），故事标题是《${storyTitle}》。要求：${winner.name}是故事主角；故事内容有趣温暖有冒险；包含关于勇气努力或自信的道理；使用5-12岁小孩能理解的简单词汇；结尾给${winner.name}留下积极鼓励的话；加入几个有趣的表情符号。只写故事正文不需要标题。`
+    :`Write a short fun motivational children's story (about 200 words) for a child named ${winner.name}. Story title: "${storyTitle}". The child is the hero. Include a fun warm adventure, a moral about courage or confidence, simple words for ages 5-12, an uplifting ending message for ${winner.name}, and a few fun emojis. Write only the story body, no title needed.`;
 
   try{
     const res=await fetch('https://api.anthropic.com/v1/messages',{
-      method:'POST',headers:{'Content-Type':'application/json'},
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'anthropic-version':'2023-06-01',
+        'anthropic-dangerous-direct-browser-access':'true'
+      },
       body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1000,messages:[{role:'user',content:prompt}]})
     });
+    if(!res.ok){
+      const err=await res.text();
+      throw new Error(`HTTP ${res.status}: ${err}`);
+    }
     const data=await res.json();
-    const story=data.content?.find(b=>b.type==='text')?.text||'Story coming soon! ⭐';
+    const story=data.content?.find(b=>b.type==='text')?.text;
+    if(!story)throw new Error('No story content returned');
     const header=isZh?`🌟 ${winner.name}的获奖故事 🌟\n《${storyTitle}》\n\n`:`🌟 ${winner.name}'s Winner Story 🌟\n"${storyTitle}"\n\n`;
     if(!state.weekStory)state.weekStory={en:null,zh:null};
     state.weekStory[storyLang]=header+story;
@@ -433,23 +562,71 @@ async function generateStory(){
     area.innerHTML=`<div class="story-text">${state.weekStory[storyLang]}</div>`;
     document.getElementById('story-controls').style.display='flex';
   }catch(e){
-    area.innerHTML=`<div class="story-loading">Oops! Try again in a moment 🌸</div>`;
+    console.error('Story error:',e);
+    area.innerHTML=`<div class="story-loading">⚠️ Error: ${e.message||'Unknown error'}.<br><br>Please make sure you are opening this app inside Claude.ai or use the Claude mobile app. 🌸</div>`;
   }
 }
 
-// ---- SETUP ----
+// REVIEW TAB
+function setFilter(f,btn){
+  reviewFilter=f;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  renderReview();
+}
+
+function renderReview(){
+  const search=(document.getElementById('review-search')?.value||'').toLowerCase().trim();
+  const list=document.getElementById('review-list');
+  const countEl=document.getElementById('review-count');
+  list.innerHTML='';
+  let items=[];
+
+  if(reviewFilter==='all'||reviewFilter==='phrase'){
+    ALL_PHRASES.forEach((p,i)=>{
+      if(!search||p.p.toLowerCase().includes(search)||p.m.toLowerCase().includes(search)){
+        items.push({type:'phrase',idx:i,text:p.p,sub:`Phrase #${i+1}`,meaning:p.m});
+      }
+    });
+  }
+  if(reviewFilter==='all'||reviewFilter==='quote'){
+    ALL_QUOTES.forEach((q,i)=>{
+      if(!search||q.q.toLowerCase().includes(search)||q.a.toLowerCase().includes(search)||q.tip.toLowerCase().includes(search)){
+        items.push({type:'quote',idx:i,text:`"${q.q}"`,sub:`— ${q.a}`,meaning:q.tip});
+      }
+    });
+  }
+
+  countEl.textContent=`Showing ${items.length} item${items.length!==1?'s':''}`;
+
+  // Show first 80 to avoid lag; with search show all
+  const toShow=search?items:items.slice(0,80);
+  if(!search&&items.length>80){
+    countEl.textContent+=` (search to find specific ones — showing first 80)`;
+  }
+
+  toShow.forEach((item,i)=>{
+    const div=document.createElement('div');
+    div.className=`review-item review-${item.type}`;
+    div.innerHTML=`<div class="review-item-text">${item.text}</div><div class="review-item-sub">${item.type==='phrase'?'💬':'✍️'} ${item.sub}</div><div class="review-item-meaning">${item.type==='phrase'?'💡 ':'🗝️ '}${item.meaning}</div>`;
+    div.onclick=()=>div.classList.toggle('expanded');
+    list.appendChild(div);
+  });
+}
+
+// SETUP
 function renderSetup(){
   const list=document.getElementById('kids-setup-list');list.innerHTML='';
   state.kids.forEach((kid,i)=>{
     const row=document.createElement('div');
-    row.style.cssText='display:flex;align-items:center;gap:9px;margin-bottom:9px;background:#f9f9f9;border-radius:12px;padding:9px 12px;';
-    row.innerHTML=`<span style="font-size:1.6rem">${kid.avatar}</span><span style="flex:1;font-weight:800;font-size:.95rem">${kid.name}</span><span style="font-weight:700;color:#888">⭐${kid.points}</span><button onclick="removeKid(${i})" style="background:var(--coral);border:none;border-radius:9px;padding:5px 10px;color:#fff;font-weight:800;cursor:pointer;font-family:Nunito,sans-serif">✕</button>`;
+    row.style.cssText='display:flex;align-items:center;gap:9px;margin-bottom:9px;background:#f9f9f9;border-radius:11px;padding:8px 11px;';
+    row.innerHTML=`<span style="font-size:1.5rem">${kid.avatar}</span><span style="flex:1;font-weight:800;font-size:.9rem">${kid.name}</span><span style="font-weight:700;color:#888;font-size:.85rem">⭐${kid.points}</span><button onclick="removeKid(${i})" style="background:var(--coral);border:none;border-radius:9px;padding:5px 10px;color:#fff;font-weight:800;cursor:pointer;font-family:Nunito,sans-serif;font-size:.82rem">✕</button>`;
     list.appendChild(row);
   });
   const ao=document.getElementById('avatar-options');ao.innerHTML='';
   AVATARS.forEach(av=>{
     const btn=document.createElement('button');
-    btn.style.cssText='font-size:1.4rem;background:none;border:3px solid transparent;border-radius:9px;cursor:pointer;padding:3px;';
+    btn.style.cssText='font-size:1.3rem;background:none;border:3px solid transparent;border-radius:8px;cursor:pointer;padding:3px;';
     btn.textContent=av;
     btn.onclick=()=>{selectedAvatarEmoji=av;document.getElementById('selected-avatar').textContent=av;document.querySelectorAll('#avatar-options button').forEach(b=>b.style.borderColor='transparent');btn.style.borderColor='var(--coral)';};
     if(av===selectedAvatarEmoji)btn.style.borderColor='var(--coral)';
@@ -458,18 +635,18 @@ function renderSetup(){
 }
 
 function addKid(){
-  const nameEl=document.getElementById('new-kid-name');const name=nameEl.value.trim();
+  const ne=document.getElementById('new-kid-name');const name=ne.value.trim();
   if(!name){alert('Please type a name!');return;}
   if(state.kids.length>=5){alert('Maximum 5 kids!');return;}
   state.kids.push({name,avatar:selectedAvatarEmoji,points:0,daysListened:[]});
-  saveState();nameEl.value='';renderSetup();renderKidGrid();
+  saveState();ne.value='';renderSetup();renderKidGrid();
 }
 
 function removeKid(i){
   if(!confirm(`Remove ${state.kids[i].name}?`))return;
   state.kids.splice(i,1);if(selectedKid===i)selectedKid=null;
   saveState();renderSetup();renderKidGrid();
-  document.getElementById('phrase-card').style.display=(selectedKid!==null)?'block':'none';
+  if(selectedKid===null){document.getElementById('phrase-card').style.display='none';document.getElementById('quote-card').style.display='none';}
 }
 
 function resetWeek(){
@@ -479,7 +656,7 @@ function resetWeek(){
   renderSetup();renderKidGrid();alert('✅ New week started!');
 }
 
-// ---- CONFETTI ----
+// CONFETTI
 function launchConfetti(){
   const canvas=document.getElementById('confetti-canvas');
   const ctx=canvas.getContext('2d');canvas.width=window.innerWidth;canvas.height=window.innerHeight;
@@ -498,6 +675,6 @@ function launchConfetti(){
   }draw();
 }
 
-// ---- INIT ----
+// INIT
 renderHome();
 </script></body></html>
