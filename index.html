@@ -90,6 +90,14 @@ body{font-family:'Nunito',sans-serif;background:linear-gradient(135deg,#FFE66D 0
 .search-box{width:100%;padding:9px 13px;border:3px solid #eee;border-radius:11px;font-family:'Nunito',sans-serif;font-size:.9rem;font-weight:700;margin-bottom:9px;outline:none;transition:border-color .2s}
 .search-box:focus{border-color:var(--purple)}
 .progress-label{font-size:.78rem;font-weight:700;color:#888;margin-bottom:2px}
+.star-progress-wrap{margin-bottom:12px;background:#f5f5f5;border-radius:14px;padding:12px 14px}
+.star-progress-name{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.star-progress-bar-bg{background:#e0e0e0;border-radius:20px;height:16px;overflow:hidden;margin-bottom:4px}
+.star-progress-bar-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,var(--yellow),var(--orange));transition:width .6s ease}
+.star-progress-bar-fill.complete{background:linear-gradient(90deg,var(--green),#4ECDC4)}
+.star-progress-count{font-size:.78rem;font-weight:800;color:#888;text-align:right}
+.unlock-badge{display:inline-block;background:linear-gradient(135deg,var(--yellow),var(--orange));color:var(--dark);border-radius:20px;padding:3px 10px;font-size:.75rem;font-weight:900;margin-left:6px;animation:pulse 1.2s infinite}
+.pick-kid-row{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -151,7 +159,12 @@ body{font-family:'Nunito',sans-serif;background:linear-gradient(135deg,#FFE66D 0
 <!-- STORY -->
 <div id="tab-story" class="screen">
   <div class="card">
-    <div class="section-title">📖 Winner's Magic Story!</div>
+    <div class="section-title">📖 Earn Your Story!</div>
+    <div style="text-align:center;font-size:.85rem;font-weight:700;color:#888;margin-bottom:10px" id="story-target-label">Collect ⭐ stars to unlock your personal AI story!</div>
+    <div id="story-kid-progress"></div>
+  </div>
+  <div class="card" id="story-gen-card" style="display:none">
+    <div class="section-title" id="story-gen-title">🎉 Generate Story!</div>
     <div class="lang-toggle">
       <button class="lang-btn active" id="lang-en" onclick="setLang('en')">🇬🇧 English</button>
       <button class="lang-btn" id="lang-zh" onclick="setLang('zh')">🇨🇳 中文</button>
@@ -160,11 +173,8 @@ body{font-family:'Nunito',sans-serif;background:linear-gradient(135deg,#FFE66D 0
       <button class="btn btn-sm btn-blue" onclick="readStory()">🔊 Read Story</button>
       <button class="btn btn-sm btn-orange" onclick="stopReading()">⏹ Stop</button>
     </div>
-    <div id="story-area">
-      <div style="text-align:center;font-size:2.3rem;margin:8px 0">🌟</div>
-      <div style="text-align:center;font-weight:800;color:#888;font-size:.9rem">The child with the most points this week wins a special story!<br><br>Keep listening every day to win! 🏆</div>
-    </div>
-    <button class="btn btn-big btn-purple" onclick="generateStory()" style="margin-top:10px">✨ Generate This Week's Story!</button>
+    <div id="story-area"></div>
+    <button class="btn btn-big btn-purple" id="gen-btn" onclick="generateStory()" style="margin-top:10px">✨ Generate My Story!</button>
   </div>
 </div>
 
@@ -185,6 +195,16 @@ body{font-family:'Nunito',sans-serif;background:linear-gradient(135deg,#FFE66D 0
 
 <!-- SETUP -->
 <div id="tab-setup" class="screen">
+  <div class="card">
+    <div class="section-title">⭐ Stars Needed for a Story</div>
+    <div style="text-align:center;font-size:.88rem;font-weight:700;color:#888;margin-bottom:10px">How many ⭐ stars must a child collect before they unlock a new AI story?</div>
+    <div style="display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:8px">
+      <button onclick="changeStars(-1)" style="width:42px;height:42px;border-radius:50%;border:none;background:var(--coral);color:#fff;font-size:1.5rem;font-weight:900;cursor:pointer;font-family:Nunito,sans-serif">−</button>
+      <div id="star-target-display" style="font-size:2.2rem;font-weight:900;color:var(--dark);min-width:60px;text-align:center">7 ⭐</div>
+      <button onclick="changeStars(1)" style="width:42px;height:42px;border-radius:50%;border:none;background:var(--green);color:#fff;font-size:1.5rem;font-weight:900;cursor:pointer;font-family:Nunito,sans-serif">+</button>
+    </div>
+    <div style="text-align:center;font-size:.8rem;font-weight:700;color:#aaa">Min: 3 stars &nbsp;|&nbsp; Max: 30 stars</div>
+  </div>
   <div class="card">
     <div class="section-title">👨‍👩‍👧‍👦 Your Kids</div>
     <div id="kids-setup-list"></div>
@@ -333,20 +353,31 @@ function getDailyStoryIndex(lang,dateStr){
 
 // STATE
 function getState(){
-  return load('happyphrase_v3',{
+  return load('happyphrase_v4',{
     kids:[
-      {name:'Kid 1',avatar:'🐶',points:0,daysListened:[]},
-      {name:'Kid 2',avatar:'🐱',points:0,daysListened:[]},
-      {name:'Kid 3',avatar:'🦊',points:0,daysListened:[]},
+      {name:'Kid 1',avatar:'🐶',points:0,daysListened:[],storyCount:0,currentStory:{en:null,zh:null}},
+      {name:'Kid 2',avatar:'🐱',points:0,daysListened:[],storyCount:0,currentStory:{en:null,zh:null}},
+      {name:'Kid 3',avatar:'🦊',points:0,daysListened:[],storyCount:0,currentStory:{en:null,zh:null}},
     ],
     weekStart:getMonday(),
-    weekStory:{en:null,zh:null},
     storyLang:'en',
+    starsNeeded:7,
+    selectedStoryKid:null,
   });
 }
-function saveState(){save('happyphrase_v3',state);}
+function saveState(){save('happyphrase_v4',state);}
 
-let state=getState();
+// Migrate old state keys if needed
+function migrateState(s){
+  s.kids=s.kids.map(k=>({
+    storyCount:0,currentStory:{en:null,zh:null},...k
+  }));
+  if(!s.starsNeeded)s.starsNeeded=7;
+  if(s.selectedStoryKid===undefined)s.selectedStoryKid=null;
+  return s;
+}
+
+let state=migrateState(getState());
 let selectedKid=null;
 let storyLang=state.storyLang||'en';
 let reviewFilter='all';
@@ -354,7 +385,7 @@ let selectedAvatarEmoji='🐶';
 
 if(state.weekStart!==getMonday()){
   state.kids=state.kids.map(k=>({...k,points:0,daysListened:[]}));
-  state.weekStart=getMonday();state.weekStory={en:null,zh:null};saveState();
+  state.weekStart=getMonday();saveState();
 }
 (function applyPenalty(){
   const y=new Date();y.setDate(y.getDate()-1);const yStr=y.toDateString();
@@ -424,17 +455,15 @@ function showQuote(){
     </div>`;
 }
 
+function stripEmoji(t){return t.replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}⭐✨💖🎉🌈🦋💪🌸🌻☀️🌅😴⚡🎁💧🧼🏃🔭🔬🔍🌿❤️💙💛💝💎🌊📈🎮👂🌤️🍃🏔️💨]/gu,'');}
+
 function readPhrase(){
   if(state.kids[selectedKid].daysListened.includes(todayStr()))return;
   const idx=getKidPhraseIndex(selectedKid,todayStr());
   const p=ALL_PHRASES[idx];
-  const m=document.getElementById('mascot');m.classList.remove('wiggle');void m.offsetWidth;m.classList.add('wiggle');
-  if('speechSynthesis' in window){
-    window.speechSynthesis.cancel();
-    const u1=new SpeechSynthesisUtterance(p.p);u1.rate=0.82;u1.pitch=1.1;u1.lang='en-US';
-    const u2=new SpeechSynthesisUtterance('This means... '+p.m.replace(/\p{Emoji}/gu,''));u2.rate=0.78;u2.pitch=1.05;u2.lang='en-US';
-    window.speechSynthesis.speak(u1);window.speechSynthesis.speak(u2);
-  }
+  const mascotEl=document.getElementById('mascot');
+  mascotEl.classList.remove('wiggle');void mascotEl.offsetWidth;mascotEl.classList.add('wiggle');
+  ttsSpeak([p.p, 'This means... '+stripEmoji(p.m)], 'en-US');
   document.getElementById('phrase-meaning').classList.add('visible');
   document.getElementById('done-btn').style.display='flex';
 }
@@ -442,12 +471,7 @@ function readPhrase(){
 function readQuote(){
   const idx=getKidQuoteIndex(selectedKid,todayStr());
   const q=ALL_QUOTES[idx];
-  if('speechSynthesis' in window){
-    window.speechSynthesis.cancel();
-    const u1=new SpeechSynthesisUtterance(q.q+'. By '+q.a+'.');u1.rate=0.8;u1.pitch=1.05;u1.lang='en-US';
-    const u2=new SpeechSynthesisUtterance('This means... '+q.tip);u2.rate=0.78;u2.lang='en-US';
-    window.speechSynthesis.speak(u1);window.speechSynthesis.speak(u2);
-  }
+  ttsSpeak([q.q+'. By '+q.a+'.', 'This means... '+q.tip], 'en-US');
 }
 
 function markDone(){
@@ -497,46 +521,173 @@ function setLang(lang){
   storyLang=lang;state.storyLang=lang;saveState();
   document.getElementById('lang-en').classList.toggle('active',lang==='en');
   document.getElementById('lang-zh').classList.toggle('active',lang==='zh');
-  renderStoryTab();
+  renderActiveStory();
 }
 
+// STORY TAB — show all kids' progress, then per-kid story panel
 function renderStoryTab(){
-  const story=state.weekStory?.[storyLang];
-  const area=document.getElementById('story-area');
-  const ctrl=document.getElementById('story-controls');
-  if(story){
-    area.innerHTML=`<div class="story-text">${story}</div>`;ctrl.style.display='flex';
+  const needed=state.starsNeeded||7;
+  document.getElementById('story-target-label').textContent=`Collect ${needed} ⭐ stars to unlock your personal AI story!`;
+  const prog=document.getElementById('story-kid-progress');
+  prog.innerHTML='';
+  state.kids.forEach((kid,i)=>{
+    const pts=kid.points;
+    const pct=Math.min(100,Math.round(pts/needed*100));
+    const unlocked=pts>=needed;
+    const div=document.createElement('div');
+    div.className='star-progress-wrap';
+    div.style.cursor='pointer';
+    div.innerHTML=`
+      <div class="star-progress-name">
+        <span style="font-size:1.5rem">${kid.avatar}</span>
+        <span style="font-size:.95rem;font-weight:900;flex:1">${kid.name}</span>
+        ${unlocked?'<span class="unlock-badge">🎉 Story Ready!</span>':''}
+      </div>
+      <div class="star-progress-bar-bg">
+        <div class="star-progress-bar-fill${unlocked?' complete':''}" style="width:${pct}%"></div>
+      </div>
+      <div class="star-progress-count">${pts} / ${needed} ⭐</div>`;
+    div.onclick=()=>selectStoryKid(i);
+    prog.appendChild(div);
+  });
+  // Show selected kid story panel
+  const sk=state.selectedStoryKid;
+  const genCard=document.getElementById('story-gen-card');
+  if(sk!==null&&sk<state.kids.length){
+    genCard.style.display='block';
+    const kid=state.kids[sk];
+    const unlocked=kid.points>=(state.starsNeeded||7);
+    document.getElementById('story-gen-title').textContent=`${kid.avatar} ${kid.name}'s Story`;
+    document.getElementById('gen-btn').style.display=unlocked?'block':'none';
+    if(!unlocked){
+      document.getElementById('story-area').innerHTML=`<div style="text-align:center;padding:12px;font-weight:800;color:#aaa;font-size:.9rem">Keep collecting ⭐ stars!<br>Need ${(state.starsNeeded||7)-kid.points} more to unlock! 🌟</div>`;
+      document.getElementById('story-controls').style.display='none';
+    } else {
+      renderActiveStory();
+    }
   } else {
-    ctrl.style.display='none';
-    area.innerHTML=`<div style="text-align:center;font-size:2.2rem;margin:7px 0">🌟</div><div style="text-align:center;font-weight:800;color:#888;font-size:.88rem">The child with the most points this week wins a special story!<br><br>Keep listening every day to win! 🏆</div>`;
+    genCard.style.display='none';
   }
 }
 
-function readStory(){
-  const story=state.weekStory?.[storyLang];if(!story)return;
-  window.speechSynthesis.cancel();
-  const clean=story.replace(/\p{Emoji}/gu,'');
-  const u=new SpeechSynthesisUtterance(clean);
-  u.lang=storyLang==='zh'?'zh-CN':'en-US';u.rate=0.78;u.pitch=1.05;
-  window.speechSynthesis.speak(u);
+function selectStoryKid(i){
+  state.selectedStoryKid=i;saveState();
+  renderStoryTab();
 }
-function stopReading(){window.speechSynthesis.cancel();}
+
+function renderActiveStory(){
+  const sk=state.selectedStoryKid;
+  if(sk===null||sk>=state.kids.length)return;
+  const kid=state.kids[sk];
+  const story=kid.currentStory?.[storyLang];
+  const area=document.getElementById('story-area');
+  const ctrl=document.getElementById('story-controls');
+  if(story){
+    area.innerHTML=`<div class="story-text">${escHtml(story).replace(/\n/g,'<br>')}</div>`;
+    ctrl.style.display='flex';
+    document.getElementById('gen-btn').textContent='✨ Generate a New Story!';
+  } else {
+    area.innerHTML=`<div style="text-align:center;padding:10px;font-weight:800;color:#aaa;font-size:.9rem">Tap below to generate your AI story! 🌟</div>`;
+    ctrl.style.display='none';
+    document.getElementById('gen-btn').textContent='✨ Generate My Story!';
+  }
+}
+
+function escHtml(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+// ---- SAFE SPEECH HELPERS ----
+let ttsActive=false;
+function ttsSpeak(texts,lang){
+  if(!('speechSynthesis' in window)){alert('Your device does not support text-to-speech. Try Chrome or Safari!');return;}
+  try{
+    window.speechSynthesis.cancel();ttsActive=true;let i=0;
+    function next(){
+      if(!ttsActive||i>=texts.length)return;
+      const u=new SpeechSynthesisUtterance(texts[i++]);
+      u.lang=lang||'en-US';u.rate=0.82;u.pitch=1.05;
+      u.onend=next;u.onerror=()=>{ttsActive=false;};
+      window.speechSynthesis.speak(u);
+    }next();
+  }catch(e){console.warn('TTS:',e);}
+}
+function ttsStop(){ttsActive=false;try{if('speechSynthesis' in window)window.speechSynthesis.cancel();}catch(e){}}
+
+function readStory(){
+  const sk=state.selectedStoryKid;if(sk===null)return;
+  const story=state.kids[sk].currentStory?.[storyLang];if(!story)return;
+  ttsSpeak([stripEmoji(story)],storyLang==='zh'?'zh-CN':'en-US');
+}
+function stopReading(){ttsStop();}
+
+// ---- AI STORY GENERATION ----
+// Story themes so each generation is different
+const STORY_THEMES_EN=[
+  'a magical forest where animals can talk','a space adventure to a rainbow planet',
+  'a secret underwater kingdom','a time-travel trip to ancient history',
+  'a cooking competition with enchanted ingredients','a friendship with a gentle dragon',
+  'discovering a hidden door to a world made of sweets','a school science project that comes to life',
+  'climbing the tallest mountain with a wise old owl','finding a treasure map in the school library',
+  'a rainy day that turns into an adventure','helping a lost star find its way home',
+  'a robot who learns to feel emotions','a garden where flowers whisper secrets',
+  'a journey inside a storybook world','befriending the shyest kid in school',
+  'a bakery where every cake grants a wish','saving a magical creature from trouble',
+  'learning to fly with the help of fireflies','a mysterious old lighthouse by the sea',
+];
+const STORY_THEMES_ZH=[
+  '一片动物会说话的魔法森林','一次去彩虹星球的太空冒险',
+  '一个神秘的水下王国','穿越时空去古代历史的旅程',
+  '一场用魔法食材举办的烹饪比赛','与一条温柔小龙的友谊',
+  '发现一扇通向糖果世界的秘密门','一个课堂科学实验突然活了过来',
+  '与一只睿智老猫头鹰一起爬上最高的山','在学校图书馆里发现一张藏宝图',
+  '一个雨天变成了一场大冒险','帮助一颗迷路的小星星找到回家的路',
+  '一个学会感受情感的机器人','一个花儿会低语秘密的花园',
+  '进入一本故事书里的世界旅行','与班里最害羞的同学成为朋友',
+  '一家每块蛋糕都能实现愿望的面包店','拯救一个陷入困境的魔法小生物',
+  '在萤火虫的帮助下学会飞翔','海边一座神秘的老灯塔',
+];
 
 async function generateStory(){
-  const sorted=[...state.kids].sort((a,b)=>b.points-a.points);
-  const winner=sorted[0];
-  const area=document.getElementById('story-area');
-  const label=storyLang==='zh'?'中文':'English';
-  area.innerHTML=`<div class="story-loading"><span class="spin">⭐</span> Writing a ${label} story for ${winner.name}...</div>`;
-  document.getElementById('story-controls').style.display='none';
+  const sk=state.selectedStoryKid;
+  if(sk===null||sk>=state.kids.length)return;
+  const kid=state.kids[sk];
+  const needed=state.starsNeeded||7;
+  if(kid.points<needed){alert(`${kid.name} needs ${needed-kid.points} more ⭐ to unlock a story!`);return;}
 
-  const dayIdx=getDailyStoryIndex(storyLang,todayStr());
-  const storyTitle=storyLang==='zh'?STORIES_ZH[dayIdx]:STORIES_EN[dayIdx];
+  const area=document.getElementById('story-area');
+  const ctrl=document.getElementById('story-controls');
+  const genBtn=document.getElementById('gen-btn');
   const isZh=storyLang==='zh';
+  const label=isZh?'中文':'English';
+
+  area.innerHTML=`<div class="story-loading"><span class="spin">✨</span> Writing a magical ${label} story for ${kid.name}…</div>`;
+  ctrl.style.display='none';genBtn.disabled=true;genBtn.textContent='✍️ Writing…';
+
+  // Pick a random theme — different every time
+  const themes=isZh?STORY_THEMES_ZH:STORY_THEMES_EN;
+  const theme=themes[Math.floor(Math.random()*themes.length)];
+  const storyNum=(kid.storyCount||0)+1;
 
   const prompt=isZh
-    ?`请为名叫${winner.name}的小孩写一个简短有趣的励志童话故事（约200字），故事标题是《${storyTitle}》。要求：${winner.name}是故事主角；故事内容有趣温暖有冒险；包含关于勇气努力或自信的道理；使用5-12岁小孩能理解的简单词汇；结尾给${winner.name}留下积极鼓励的话；加入几个有趣的表情符号。只写故事正文不需要标题。`
-    :`Write a short fun motivational children's story (about 200 words) for a child named ${winner.name}. Story title: "${storyTitle}". The child is the hero. Include a fun warm adventure, a moral about courage or confidence, simple words for ages 5-12, an uplifting ending message for ${winner.name}, and a few fun emojis. Write only the story body, no title needed.`;
+    ?`请为一个叫${kid.name}的小朋友（5-12岁）写一个全新的、有趣的励志儿童故事（约250字）。故事主题是：${theme}。
+要求：
+- ${kid.name}是故事的主角和小英雄
+- 故事有趣、温暖、充满冒险和惊喜
+- 包含关于勇气、努力、善良或自信的道理
+- 使用简单易懂的词汇，适合5-12岁儿童
+- 故事结尾有一句专门对${kid.name}说的温暖鼓励话
+- 加入5-8个有趣的表情符号
+- 这是给${kid.name}的第${storyNum}个故事，请让它与众不同且令人惊喜
+只写故事正文，不需要标题。`
+    :`Write a brand-new, unique, magical motivational children's story (about 250 words) for a child named ${kid.name} (age 5-12). The story theme is: ${theme}.
+Requirements:
+- ${kid.name} is the hero and main character
+- The story is fun, warm, full of adventure and surprises
+- Includes a clear lesson about courage, effort, kindness, or confidence
+- Uses simple words suitable for ages 5-12
+- Ends with a warm, personal encouraging message directly to ${kid.name}
+- Include 5-8 fun emojis throughout the story
+- This is story number ${storyNum} for ${kid.name} — make it feel completely fresh and different
+Write only the story body. No title needed.`;
 
   try{
     const res=await fetch('https://api.anthropic.com/v1/messages',{
@@ -544,26 +695,45 @@ async function generateStory(){
       headers:{
         'Content-Type':'application/json',
         'anthropic-version':'2023-06-01',
-        'anthropic-dangerous-direct-browser-access':'true'
+        'anthropic-dangerous-direct-browser-access':'true',
       },
-      body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1000,messages:[{role:'user',content:prompt}]})
+      body:JSON.stringify({
+        model:'claude-sonnet-4-6',max_tokens:1200,
+        messages:[{role:'user',content:prompt}]
+      })
     });
-    if(!res.ok){
-      const err=await res.text();
-      throw new Error(`HTTP ${res.status}: ${err}`);
-    }
+    if(!res.ok){const e=await res.text();throw new Error(e);}
     const data=await res.json();
-    const story=data.content?.find(b=>b.type==='text')?.text;
-    if(!story)throw new Error('No story content returned');
-    const header=isZh?`🌟 ${winner.name}的获奖故事 🌟\n《${storyTitle}》\n\n`:`🌟 ${winner.name}'s Winner Story 🌟\n"${storyTitle}"\n\n`;
-    if(!state.weekStory)state.weekStory={en:null,zh:null};
-    state.weekStory[storyLang]=header+story;
+    const body=data.content?.find(b=>b.type==='text')?.text;
+    if(!body)throw new Error('No story returned');
+
+    const header=isZh
+      ?`🌟 ${kid.name}的魔法故事 #${storyNum} 🌟\n\n`
+      :`🌟 ${kid.name}'s Magic Story #${storyNum} 🌟\n\n`;
+    const fullStory=header+body;
+
+    if(!kid.currentStory)kid.currentStory={en:null,zh:null};
+    state.kids[sk].currentStory[storyLang]=fullStory;
+    state.kids[sk].storyCount=(kid.storyCount||0)+1;
+    // Deduct stars after story generated
+    state.kids[sk].points=Math.max(0,state.kids[sk].points-needed);
     saveState();
-    area.innerHTML=`<div class="story-text">${state.weekStory[storyLang]}</div>`;
-    document.getElementById('story-controls').style.display='flex';
+
+    area.innerHTML=`<div class="story-text">${escHtml(fullStory).replace(/\n/g,'<br>')}</div>`;
+    ctrl.style.display='flex';
+    genBtn.textContent='✨ Generate a New Story!';
+    launchConfetti();
+    renderKidGrid();
+    // Refresh progress bars
+    setTimeout(()=>renderStoryTab(),100);
   }catch(e){
     console.error('Story error:',e);
-    area.innerHTML=`<div class="story-loading">⚠️ Error: ${e.message||'Unknown error'}.<br><br>Please make sure you are opening this app inside Claude.ai or use the Claude mobile app. 🌸</div>`;
+    const msg=e.message||'Unknown error';
+    area.innerHTML=`<div class="story-loading" style="color:var(--coral)">⚠️ Could not generate story.<br><br>${msg.includes('x-api-key')||msg.includes('401')?'<b>Open this app inside the Claude mobile app or claude.ai</b> to use AI stories! 📱':'Please try again in a moment.'}</div>`;
+    ctrl.style.display='none';
+  }finally{
+    genBtn.disabled=false;
+    if(!state.kids[sk].currentStory?.[storyLang])genBtn.textContent='✨ Generate My Story!';
   }
 }
 
@@ -615,12 +785,21 @@ function renderReview(){
 }
 
 // SETUP
+function changeStars(delta){
+  const cur=state.starsNeeded||7;
+  state.starsNeeded=Math.min(30,Math.max(3,cur+delta));
+  saveState();
+  document.getElementById('star-target-display').textContent=`${state.starsNeeded} ⭐`;
+}
+
 function renderSetup(){
+  // Update star target display
+  document.getElementById('star-target-display').textContent=`${state.starsNeeded||7} ⭐`;
   const list=document.getElementById('kids-setup-list');list.innerHTML='';
   state.kids.forEach((kid,i)=>{
     const row=document.createElement('div');
     row.style.cssText='display:flex;align-items:center;gap:9px;margin-bottom:9px;background:#f9f9f9;border-radius:11px;padding:8px 11px;';
-    row.innerHTML=`<span style="font-size:1.5rem">${kid.avatar}</span><span style="flex:1;font-weight:800;font-size:.9rem">${kid.name}</span><span style="font-weight:700;color:#888;font-size:.85rem">⭐${kid.points}</span><button onclick="removeKid(${i})" style="background:var(--coral);border:none;border-radius:9px;padding:5px 10px;color:#fff;font-weight:800;cursor:pointer;font-family:Nunito,sans-serif;font-size:.82rem">✕</button>`;
+    row.innerHTML=`<span style="font-size:1.5rem">${kid.avatar}</span><span style="flex:1;font-weight:800;font-size:.9rem">${kid.name}</span><span style="font-weight:700;color:#888;font-size:.85rem">⭐${kid.points} | 📖${kid.storyCount||0}</span><button onclick="removeKid(${i})" style="background:var(--coral);border:none;border-radius:9px;padding:5px 10px;color:#fff;font-weight:800;cursor:pointer;font-family:Nunito,sans-serif;font-size:.82rem">✕</button>`;
     list.appendChild(row);
   });
   const ao=document.getElementById('avatar-options');ao.innerHTML='';
@@ -638,7 +817,7 @@ function addKid(){
   const ne=document.getElementById('new-kid-name');const name=ne.value.trim();
   if(!name){alert('Please type a name!');return;}
   if(state.kids.length>=5){alert('Maximum 5 kids!');return;}
-  state.kids.push({name,avatar:selectedAvatarEmoji,points:0,daysListened:[]});
+  state.kids.push({name,avatar:selectedAvatarEmoji,points:0,daysListened:[],storyCount:0,currentStory:{en:null,zh:null}});
   saveState();ne.value='';renderSetup();renderKidGrid();
 }
 
@@ -650,10 +829,10 @@ function removeKid(i){
 }
 
 function resetWeek(){
-  if(!confirm('Reset all points for a new week?'))return;
+  if(!confirm('Reset all points and streaks for a new week? (Story count and generated stories are kept)'))return;
   state.kids=state.kids.map(k=>({...k,points:0,daysListened:[]}));
-  state.weekStart=getMonday();state.weekStory={en:null,zh:null};saveState();
-  renderSetup();renderKidGrid();alert('✅ New week started!');
+  state.weekStart=getMonday();saveState();
+  renderSetup();renderKidGrid();alert('✅ New week started! Stars reset to 0.');
 }
 
 // CONFETTI
