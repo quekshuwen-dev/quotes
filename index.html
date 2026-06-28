@@ -203,7 +203,7 @@ body{font-family:'Nunito',sans-serif;background:linear-gradient(135deg,#FFE66D 0
       <div id="star-target-display" style="font-size:2.2rem;font-weight:900;color:var(--dark);min-width:60px;text-align:center">7 ⭐</div>
       <button onclick="changeStars(1)" style="width:42px;height:42px;border-radius:50%;border:none;background:var(--green);color:#fff;font-size:1.5rem;font-weight:900;cursor:pointer;font-family:Nunito,sans-serif">+</button>
     </div>
-    <div style="text-align:center;font-size:.8rem;font-weight:700;color:#aaa">Min: 3 stars &nbsp;|&nbsp; Max: 30 stars</div>
+    <div style="text-align:center;font-size:.8rem;font-weight:700;color:#aaa">Min: 1 star &nbsp;|&nbsp; Max: 30 stars</div>
   </div>
   <div class="card">
     <div class="section-title">👨‍👩‍👧‍👦 Your Kids</div>
@@ -527,13 +527,14 @@ function setLang(lang){
 // STORY TAB — show all kids' progress, then per-kid story panel
 function renderStoryTab(){
   const needed=state.starsNeeded||7;
-  document.getElementById('story-target-label').textContent=`Collect ${needed} ⭐ stars to unlock your personal AI story!`;
+  document.getElementById('story-target-label').textContent=`Collect ${needed} ⭐ stars to unlock your personal story!`;
   const prog=document.getElementById('story-kid-progress');
   prog.innerHTML='';
   state.kids.forEach((kid,i)=>{
     const pts=kid.points;
     const pct=Math.min(100,Math.round(pts/needed*100));
     const unlocked=pts>=needed;
+    const hasStory=!!(kid.currentStory?.en||kid.currentStory?.zh);
     const div=document.createElement('div');
     div.className='star-progress-wrap';
     div.style.cursor='pointer';
@@ -541,12 +542,12 @@ function renderStoryTab(){
       <div class="star-progress-name">
         <span style="font-size:1.5rem">${kid.avatar}</span>
         <span style="font-size:.95rem;font-weight:900;flex:1">${kid.name}</span>
-        ${unlocked?'<span class="unlock-badge">🎉 Story Ready!</span>':''}
+        ${unlocked?'<span class="unlock-badge">🎉 Story Ready!</span>':hasStory?'<span class="unlock-badge" style="background:var(--blue)">📖 Read Again!</span>':''}
       </div>
       <div class="star-progress-bar-bg">
         <div class="star-progress-bar-fill${unlocked?' complete':''}" style="width:${pct}%"></div>
       </div>
-      <div class="star-progress-count">${pts} / ${needed} ⭐</div>`;
+      <div class="star-progress-count">${pts} / ${needed} ⭐${hasStory?' · 📖 '+(kid.storyCount||0)+' stories earned':''}</div>`;
     div.onclick=()=>selectStoryKid(i);
     prog.appendChild(div);
   });
@@ -557,14 +558,13 @@ function renderStoryTab(){
     genCard.style.display='block';
     const kid=state.kids[sk];
     const unlocked=kid.points>=(state.starsNeeded||7);
+    const hasStory=!!(kid.currentStory?.[storyLang]);
     document.getElementById('story-gen-title').textContent=`${kid.avatar} ${kid.name}'s Story`;
-    document.getElementById('gen-btn').style.display=unlocked?'block':'none';
-    if(!unlocked){
-      document.getElementById('story-area').innerHTML=`<div style="text-align:center;padding:12px;font-weight:800;color:#aaa;font-size:.9rem">Keep collecting ⭐ stars!<br>Need ${(state.starsNeeded||7)-kid.points} more to unlock! 🌟</div>`;
-      document.getElementById('story-controls').style.display='none';
-    } else {
-      renderActiveStory();
-    }
+    // Show generate button only when they have enough stars
+    const genBtn=document.getElementById('gen-btn');
+    genBtn.style.display=unlocked?'block':'none';
+    genBtn.textContent=hasStory?'✨ Generate a New Story!':'✨ Generate My Story!';
+    renderActiveStory();
   } else {
     genCard.style.display='none';
   }
@@ -582,14 +582,22 @@ function renderActiveStory(){
   const story=kid.currentStory?.[storyLang];
   const area=document.getElementById('story-area');
   const ctrl=document.getElementById('story-controls');
+  const needed=state.starsNeeded||7;
+  const unlocked=kid.points>=needed;
+
   if(story){
+    // Has a story — always show it
     area.innerHTML=`<div class="story-text">${escHtml(story).replace(/\n/g,'<br>')}</div>`;
     ctrl.style.display='flex';
-    document.getElementById('gen-btn').textContent='✨ Generate a New Story!';
-  } else {
-    area.innerHTML=`<div style="text-align:center;padding:10px;font-weight:800;color:#aaa;font-size:.9rem">Tap below to generate your AI story! 🌟</div>`;
+  } else if(unlocked){
+    // Enough stars but no story yet
+    area.innerHTML=`<div style="text-align:center;padding:12px;font-weight:800;color:#888;font-size:.95rem">🌟 Tap the button below to generate your story!</div>`;
     ctrl.style.display='none';
-    document.getElementById('gen-btn').textContent='✨ Generate My Story!';
+  } else {
+    // Not enough stars
+    const still=needed-kid.points;
+    area.innerHTML=`<div style="text-align:center;padding:12px;font-weight:800;color:#aaa;font-size:.9rem">Keep collecting ⭐ stars!<br>Need ${still} more to unlock a story! 🌟</div>`;
+    ctrl.style.display='none';
   }
 }
 
@@ -619,241 +627,131 @@ function readStory(){
 }
 function stopReading(){ttsStop();}
 
-// ---- AI STORY GENERATION ----
-// Story themes so each generation is different
-const STORY_THEMES_EN=[
-  'a magical forest where animals can talk','a space adventure to a rainbow planet',
-  'a secret underwater kingdom','a time-travel trip to ancient history',
-  'a cooking competition with enchanted ingredients','a friendship with a gentle dragon',
-  'discovering a hidden door to a world made of sweets','a school science project that comes to life',
-  'climbing the tallest mountain with a wise old owl','finding a treasure map in the school library',
-  'a rainy day that turns into an adventure','helping a lost star find its way home',
-  'a robot who learns to feel emotions','a garden where flowers whisper secrets',
-  'a journey inside a storybook world','befriending the shyest kid in school',
-  'a bakery where every cake grants a wish','saving a magical creature from trouble',
-  'learning to fly with the help of fireflies','a mysterious old lighthouse by the sea',
-];
-const STORY_THEMES_ZH=[
-  '一片动物会说话的魔法森林','一次去彩虹星球的太空冒险',
-  '一个神秘的水下王国','穿越时空去古代历史的旅程',
-  '一场用魔法食材举办的烹饪比赛','与一条温柔小龙的友谊',
-  '发现一扇通向糖果世界的秘密门','一个课堂科学实验突然活了过来',
-  '与一只睿智老猫头鹰一起爬上最高的山','在学校图书馆里发现一张藏宝图',
-  '一个雨天变成了一场大冒险','帮助一颗迷路的小星星找到回家的路',
-  '一个学会感受情感的机器人','一个花儿会低语秘密的花园',
-  '进入一本故事书里的世界旅行','与班里最害羞的同学成为朋友',
-  '一家每块蛋糕都能实现愿望的面包店','拯救一个陷入困境的魔法小生物',
-  '在萤火虫的帮助下学会飞翔','海边一座神秘的老灯塔',
-];
+// ---- OFFLINE STORY ENGINE ----
+// 20 EN story templates × 20 ZH story templates, personalised with child's name
+// Each picks randomly so stories always feel fresh
 
-async function generateStory(){
-  const sk=state.selectedStoryKid;
-  if(sk===null||sk>=state.kids.length)return;
-  const kid=state.kids[sk];
-  const needed=state.starsNeeded||7;
-  if(kid.points<needed){alert(`${kid.name} needs ${needed-kid.points} more ⭐ to unlock a story!`);return;}
+const EN_STORIES = [
+(n,t)=>`🌳 Deep in a magical forest, there lived a child named ${n} who could understand animals. One morning, a little fox ran up, trembling. "Please help! The river is rising and the baby rabbits are trapped!" 🦊
 
-  const area=document.getElementById('story-area');
-  const ctrl=document.getElementById('story-controls');
-  const genBtn=document.getElementById('gen-btn');
-  const isZh=storyLang==='zh';
-  const label=isZh?'中文':'English';
+${n} felt afraid. The river looked fast and fierce. But then ${n} took a deep breath and thought: "Someone needs me. I can do this."
 
-  area.innerHTML=`<div class="story-loading"><span class="spin">✨</span> Writing a magical ${label} story for ${kid.name}…</div>`;
-  ctrl.style.display='none';genBtn.disabled=true;genBtn.textContent='✍️ Writing…';
+Step by step, ${n} built a tiny bridge from fallen branches. The baby rabbits hopped across to safety — and the whole forest cheered! 🐇🐇🐇
 
-  // Pick a random theme — different every time
-  const themes=isZh?STORY_THEMES_ZH:STORY_THEMES_EN;
-  const theme=themes[Math.floor(Math.random()*themes.length)];
-  const storyNum=(kid.storyCount||0)+1;
+That night, the stars above seemed to shine a little brighter, just for ${n}.
 
-  const prompt=isZh
-    ?`请为一个叫${kid.name}的小朋友（5-12岁）写一个全新的、有趣的励志儿童故事（约250字）。故事主题是：${theme}。
-要求：
-- ${kid.name}是故事的主角和小英雄
-- 故事有趣、温暖、充满冒险和惊喜
-- 包含关于勇气、努力、善良或自信的道理
-- 使用简单易懂的词汇，适合5-12岁儿童
-- 故事结尾有一句专门对${kid.name}说的温暖鼓励话
-- 加入5-8个有趣的表情符号
-- 这是给${kid.name}的第${storyNum}个故事，请让它与众不同且令人惊喜
-只写故事正文，不需要标题。`
-    :`Write a brand-new, unique, magical motivational children's story (about 250 words) for a child named ${kid.name} (age 5-12). The story theme is: ${theme}.
-Requirements:
-- ${kid.name} is the hero and main character
-- The story is fun, warm, full of adventure and surprises
-- Includes a clear lesson about courage, effort, kindness, or confidence
-- Uses simple words suitable for ages 5-12
-- Ends with a warm, personal encouraging message directly to ${kid.name}
-- Include 5-8 fun emojis throughout the story
-- This is story number ${storyNum} for ${kid.name} — make it feel completely fresh and different
-Write only the story body. No title needed.`;
+💛 ${n}, whenever something feels too hard, remember the bridge you built today. You are braver than you know, and the world is better because of YOU! 💛`,
 
-  try{
-    const res=await fetch('https://api.anthropic.com/v1/messages',{
-      method:'POST',
-      headers:{
-        'Content-Type':'application/json',
-        'anthropic-version':'2023-06-01',
-        'anthropic-dangerous-direct-browser-access':'true',
-      },
-      body:JSON.stringify({
-        model:'claude-sonnet-4-6',max_tokens:1200,
-        messages:[{role:'user',content:prompt}]
-      })
-    });
-    if(!res.ok){const e=await res.text();throw new Error(e);}
-    const data=await res.json();
-    const body=data.content?.find(b=>b.type==='text')?.text;
-    if(!body)throw new Error('No story returned');
+(n,t)=>`🚀 One day, ${n} received a very special letter. It said: "Dear ${n}, you have been chosen for a mission to the Rainbow Planet. Only the kindest, bravest child in the world can go."
 
-    const header=isZh
-      ?`🌟 ${kid.name}的魔法故事 #${storyNum} 🌟\n\n`
-      :`🌟 ${kid.name}'s Magic Story #${storyNum} 🌟\n\n`;
-    const fullStory=header+body;
+${n}'s heart beat fast. The Rainbow Planet was far, FAR away. But ${n} packed a bag and climbed aboard the sparkling rocket. 🌟
 
-    if(!kid.currentStory)kid.currentStory={en:null,zh:null};
-    state.kids[sk].currentStory[storyLang]=fullStory;
-    state.kids[sk].storyCount=(kid.storyCount||0)+1;
-    // Deduct stars after story generated
-    state.kids[sk].points=Math.max(0,state.kids[sk].points-needed);
-    saveState();
+On the planet, the colours had gone missing — every flower was grey. ${n} discovered that colours only appear when someone says something kind. So ${n} walked around all day saying the most beautiful things to every creature: "You are wonderful. You matter. I believe in you."
 
-    area.innerHTML=`<div class="story-text">${escHtml(fullStory).replace(/\n/g,'<br>')}</div>`;
-    ctrl.style.display='flex';
-    genBtn.textContent='✨ Generate a New Story!';
-    launchConfetti();
-    renderKidGrid();
-    // Refresh progress bars
-    setTimeout(()=>renderStoryTab(),100);
-  }catch(e){
-    console.error('Story error:',e);
-    const msg=e.message||'Unknown error';
-    area.innerHTML=`<div class="story-loading" style="color:var(--coral)">⚠️ Could not generate story.<br><br>${msg.includes('x-api-key')||msg.includes('401')?'<b>Open this app inside the Claude mobile app or claude.ai</b> to use AI stories! 📱':'Please try again in a moment.'}</div>`;
-    ctrl.style.display='none';
-  }finally{
-    genBtn.disabled=false;
-    if(!state.kids[sk].currentStory?.[storyLang])genBtn.textContent='✨ Generate My Story!';
-  }
-}
+And one by one — PING! PING! PING! — the colours burst back to life. 🌈
 
-// REVIEW TAB
-function setFilter(f,btn){
-  reviewFilter=f;
-  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
-  if(btn)btn.classList.add('active');
-  renderReview();
-}
+🚀 ${n}, your kind words have POWER. They bring colour to the world around you every single day. Never stop speaking kindness!`,
 
-function renderReview(){
-  const search=(document.getElementById('review-search')?.value||'').toLowerCase().trim();
-  const list=document.getElementById('review-list');
-  const countEl=document.getElementById('review-count');
-  list.innerHTML='';
-  let items=[];
+(n,t)=>`🐉 In a valley between two mountains lived a shy little dragon named Ember. Ember couldn't breathe fire like the other dragons — only tiny warm puffs of air. The other dragons laughed.
 
-  if(reviewFilter==='all'||reviewFilter==='phrase'){
-    ALL_PHRASES.forEach((p,i)=>{
-      if(!search||p.p.toLowerCase().includes(search)||p.m.toLowerCase().includes(search)){
-        items.push({type:'phrase',idx:i,text:p.p,sub:`Phrase #${i+1}`,meaning:p.m});
-      }
-    });
-  }
-  if(reviewFilter==='all'||reviewFilter==='quote'){
-    ALL_QUOTES.forEach((q,i)=>{
-      if(!search||q.q.toLowerCase().includes(search)||q.a.toLowerCase().includes(search)||q.tip.toLowerCase().includes(search)){
-        items.push({type:'quote',idx:i,text:`"${q.q}"`,sub:`— ${q.a}`,meaning:q.tip});
-      }
-    });
-  }
+One winter, the whole village got very cold. Every dragon tried to warm the village — but their fire was too hot and kept burning things! 🔥
 
-  countEl.textContent=`Showing ${items.length} item${items.length!==1?'s':''}`;
+Then ${n} had an idea. "What about Ember?"
 
-  // Show first 80 to avoid lag; with search show all
-  const toShow=search?items:items.slice(0,80);
-  if(!search&&items.length>80){
-    countEl.textContent+=` (search to find specific ones — showing first 80)`;
-  }
+Ember's gentle warm puffs were PERFECT — just warm enough to heat the homes without burning anything. Every family snuggled up safe and cosy. The whole valley cheered for Ember! ❤️
 
-  toShow.forEach((item,i)=>{
-    const div=document.createElement('div');
-    div.className=`review-item review-${item.type}`;
-    div.innerHTML=`<div class="review-item-text">${item.text}</div><div class="review-item-sub">${item.type==='phrase'?'💬':'✍️'} ${item.sub}</div><div class="review-item-meaning">${item.type==='phrase'?'💡 ':'🗝️ '}${item.meaning}</div>`;
-    div.onclick=()=>div.classList.toggle('expanded');
-    list.appendChild(div);
-  });
-}
+"I thought my gift was too small," Ember whispered.
 
-// SETUP
-function changeStars(delta){
-  const cur=state.starsNeeded||7;
-  state.starsNeeded=Math.min(30,Math.max(3,cur+delta));
-  saveState();
-  document.getElementById('star-target-display').textContent=`${state.starsNeeded} ⭐`;
-}
+${n} smiled. "The right gift at the right time is the greatest gift of all."
 
-function renderSetup(){
-  // Update star target display
-  document.getElementById('star-target-display').textContent=`${state.starsNeeded||7} ⭐`;
-  const list=document.getElementById('kids-setup-list');list.innerHTML='';
-  state.kids.forEach((kid,i)=>{
-    const row=document.createElement('div');
-    row.style.cssText='display:flex;align-items:center;gap:9px;margin-bottom:9px;background:#f9f9f9;border-radius:11px;padding:8px 11px;';
-    row.innerHTML=`<span style="font-size:1.5rem">${kid.avatar}</span><span style="flex:1;font-weight:800;font-size:.9rem">${kid.name}</span><span style="font-weight:700;color:#888;font-size:.85rem">⭐${kid.points} | 📖${kid.storyCount||0}</span><button onclick="removeKid(${i})" style="background:var(--coral);border:none;border-radius:9px;padding:5px 10px;color:#fff;font-weight:800;cursor:pointer;font-family:Nunito,sans-serif;font-size:.82rem">✕</button>`;
-    list.appendChild(row);
-  });
-  const ao=document.getElementById('avatar-options');ao.innerHTML='';
-  AVATARS.forEach(av=>{
-    const btn=document.createElement('button');
-    btn.style.cssText='font-size:1.3rem;background:none;border:3px solid transparent;border-radius:8px;cursor:pointer;padding:3px;';
-    btn.textContent=av;
-    btn.onclick=()=>{selectedAvatarEmoji=av;document.getElementById('selected-avatar').textContent=av;document.querySelectorAll('#avatar-options button').forEach(b=>b.style.borderColor='transparent');btn.style.borderColor='var(--coral)';};
-    if(av===selectedAvatarEmoji)btn.style.borderColor='var(--coral)';
-    ao.appendChild(btn);
-  });
-}
+⭐ ${n}, your unique gifts — even the quiet ones — are exactly what the world needs. Never let anyone make you feel too small! ⭐`,
 
-function addKid(){
-  const ne=document.getElementById('new-kid-name');const name=ne.value.trim();
-  if(!name){alert('Please type a name!');return;}
-  if(state.kids.length>=5){alert('Maximum 5 kids!');return;}
-  state.kids.push({name,avatar:selectedAvatarEmoji,points:0,daysListened:[],storyCount:0,currentStory:{en:null,zh:null}});
-  saveState();ne.value='';renderSetup();renderKidGrid();
-}
+(n,t)=>`📚 ${n} sat staring at the maths homework. The numbers swam around the page like confused fish.
 
-function removeKid(i){
-  if(!confirm(`Remove ${state.kids[i].name}?`))return;
-  state.kids.splice(i,1);if(selectedKid===i)selectedKid=null;
-  saveState();renderSetup();renderKidGrid();
-  if(selectedKid===null){document.getElementById('phrase-card').style.display='none';document.getElementById('quote-card').style.display='none';}
-}
+"I can't do this," ${n} whispered, and put down the pencil.
 
-function resetWeek(){
-  if(!confirm('Reset all points and streaks for a new week? (Story count and generated stories are kept)'))return;
-  state.kids=state.kids.map(k=>({...k,points:0,daysListened:[]}));
-  state.weekStart=getMonday();saveState();
-  renderSetup();renderKidGrid();alert('✅ New week started! Stars reset to 0.');
-}
+But then something strange happened. The pencil rolled back — all by itself! — and a tiny voice said: "You gave up too early. Try just ONE more."
 
-// CONFETTI
-function launchConfetti(){
-  const canvas=document.getElementById('confetti-canvas');
-  const ctx=canvas.getContext('2d');canvas.width=window.innerWidth;canvas.height=window.innerHeight;
-  const colors=['#FFD93D','#6BCB77','#FF6B6B','#4ECDC4','#C77DFF','#FF9A3C'];
-  const pieces=Array.from({length:90},()=>({
-    x:Math.random()*canvas.width,y:Math.random()*-canvas.height,
-    r:Math.random()*8+4,color:colors[Math.floor(Math.random()*colors.length)],
-    speed:Math.random()*4+2,swing:Math.random()*2-1,
-    rot:Math.random()*Math.PI*2,rotSpeed:(Math.random()-.5)*.2,
-  }));
-  let frame=0;
-  function draw(){
-    ctx.clearRect(0,0,canvas.width,canvas.height);
-    pieces.forEach(p=>{ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.fillStyle=p.color;ctx.fillRect(-p.r/2,-p.r/2,p.r,p.r);ctx.restore();p.y+=p.speed;p.x+=p.swing;p.rot+=p.rotSpeed;});
-    frame++;if(frame<150)requestAnimationFrame(draw);else ctx.clearRect(0,0,canvas.width,canvas.height);
-  }draw();
-}
+${n} picked it up again. One problem. Then another. Then another.
 
-// INIT
-renderHome();
-</script></body></html>
+An hour later, ${n} looked at the page. Every single problem — solved! 🌟
+
+The little voice spoke again: "See? You had it in you the whole time. The only thing standing between you and the answer was one more try."
+
+💪 ${n}, when something feels impossible — try just ONE more time. That one more try is where magic lives. You are so much more capable than you think! 💪`,
+
+(n,t)=>`🌊 ${n} stood at the edge of the pool, toes curling over the edge. All the other children were splashing happily. But ${n} had never swum before.
+
+"What if I sink?" ${n} thought.
+
+A friendly turtle popped up from the water. 🐢 "I'll tell you a secret," said the turtle. "The water doesn't know if you're scared. It holds you up the same whether you're afraid or not. Jump, and find out."
+
+${n} closed both eyes. Breathed in. And jumped.
+
+The water caught ${n} — just like the turtle said! Cold and sparkly and wonderful. ${n} laughed out loud.
+
+"I did it! I actually did it!"
+
+The turtle winked. "You always could. You just needed to jump."
+
+🌊 ${n}, the things you're afraid of are waiting to become your favourite things. Be brave enough to jump — the water will catch you! 🌊`,
+
+(n,t)=>`🍰 The Great Magical Bake-Off was happening in the Enchanted Village, and ${n} had entered! But on the morning of the competition, ${n} dropped the bowl and the batter splashed everywhere. 😱
+
+Other bakers laughed. "Go home! You've already lost!"
+
+But ${n} didn't leave. Instead, ${n} cleaned up calmly, started again, and made something completely new — a tiny cake decorated with real pressed flowers and a poem on top.
+
+The judges tasted it. Their eyes went wide. "This is the most THOUGHTFUL cake we have ever seen. Winner!"
+
+${n} smiled. "I almost gave up."
+
+The head judge leaned down. "Champions aren't people who never drop the bowl. They're people who pick it up and start again."
+
+🏆 ${n}, mistakes don't end your story. They're just the part where your real story begins! You are a champion! 🏆`,
+
+(n,t)=>`🌻 There was once a garden where every seed was given a choice: grow slowly into something magnificent, or stay safe and small underground forever.
+
+Most seeds chose to stay. It was warm and comfortable down there.
+
+But one seed — named after the bravest child the garden knew, ${n} — pushed upward. Day after day, through hard soil and cold nights and dry spells. 🌱
+
+The other seeds said: "Give up! It's too hard!"
+
+But ${n}'s seed kept going.
+
+Until one morning, a golden sunflower burst into the sunshine. Taller than all the others. Bright enough to make everyone smile. 🌻
+
+The gardener knelt down and whispered: "This is what courage looks like."
+
+🌟 ${n}, you are that seed. Every hard day you push through is you growing toward your own sunshine. Keep going — the bloom is coming! 🌟`,
+
+(n,t)=>`🦋 ${n} found a chrysalis on a leaf and watched it every day for two weeks. Nothing seemed to happen. It looked stuck. Broken, almost.
+
+"Maybe it will never come out," ${n} thought sadly.
+
+Then on day fifteen — a tiny crack. Then a flutter. Then, slowly, magnificently, out came the most beautiful butterfly ${n} had ever seen. 🦋
+
+${n} ran to Grandma. "It took so long! I thought something was wrong!"
+
+Grandma smiled. "The waiting wasn't empty time, dear. Inside that chrysalis, the most important work was happening — quietly, invisibly, perfectly."
+
+She looked at ${n} carefully. "That's true of you too, you know."
+
+✨ ${n}, on the days when nothing seems to be happening — growth is still happening. You are always becoming. Be patient with yourself. Your wings are coming! ✨`,
+
+(n,t)=>`🔭 ${n} loved looking at the stars, but one night a brand-new star appeared — blinking in a strange pattern, like it was asking for help.
+
+${n} studied the pattern carefully. Dot dot dot. Dash dash dash. It was a message!
+
+"LOST. NEED A FRIEND."
+
+${n} blinked a torch at the sky in reply: "I SEE YOU. YOU ARE NOT ALONE."
+
+The star blinked faster — happier now. Then it began guiding ${n} on a night adventure through moonlit fields, past sleeping hedgehogs and jumping frogs, all the way to a hilltop where the whole galaxy spread out like a sparkling ocean. 🌌
+
+"Why me?" ${n} asked.
+
+The star twinkled: "Because you were the only one who looked up."
+
+⭐ ${n}, look up. Pay attention. The most magic
